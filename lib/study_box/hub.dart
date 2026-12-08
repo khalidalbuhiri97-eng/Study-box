@@ -22,14 +22,14 @@ class _SignInPage extends StatefulWidget {
   @override State<_SignInPage> createState() => _SignInPageState();
 }
 class _SignInPageState extends State<_SignInPage> {
-  final email=TextEditingController(), password=TextEditingController(), name=TextEditingController();
+  final email=TextEditingController(), password=TextEditingController(), name=TextEditingController(), username=TextEditingController();
   bool signup=false, busy=false; String? message;
-  @override void dispose(){email.dispose();password.dispose();name.dispose();super.dispose();}
+  @override void dispose(){email.dispose();password.dispose();name.dispose();username.dispose();super.dispose();}
   Future<void> submit() async {
     setState(()=>busy=true); message=null;
     try {
       if(signup){
-        final r=await StudyBoxAuthService.signUp(email:email.text,password:password.text,displayName:name.text);
+        final r=await StudyBoxAuthService.signUp(email:email.text,password:password.text,displayName:name.text,username:username.text);
         if(r.session==null) message='تم إنشاء الحساب. تحقق من بريدك ثم سجّل الدخول.';
       } else { await StudyBoxAuthService.signIn(email:email.text,password:password.text); }
     } on AuthException catch(e){message=e.message;} catch(e){message='تعذر إكمال العملية: $e';}
@@ -42,6 +42,7 @@ class _SignInPageState extends State<_SignInPage> {
         const Icon(Icons.school_outlined,size:64),const SizedBox(height:16),
         Text(signup?'إنشاء حساب':'تسجيل الدخول',textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineSmall),
         if(signup) TextField(controller:name,decoration:const InputDecoration(labelText:'الاسم')),
+        if(signup) TextField(controller:username,autocorrect:false,decoration:const InputDecoration(labelText:'اسم المستخدم الفريد',hintText:'@username',helperText:'يبدأ بـ @، أحرف إنجليزية وأرقام وشرطة سفلية')),
         TextField(controller:email,keyboardType:TextInputType.emailAddress,decoration:const InputDecoration(labelText:'البريد الإلكتروني')),
         TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'كلمة المرور')),
         if(message!=null) Text(message!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
@@ -66,12 +67,13 @@ class _ModulesPageState extends State<_ModulesPage> {
     } catch (_) {}
   }
   Future<void> _createAccount() async {
-    final email=TextEditingController(), password=TextEditingController(), display=TextEditingController();
+    final email=TextEditingController(), password=TextEditingController(), display=TextEditingController(), username=TextEditingController();
     String role='user';
     final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(c,update)=>AlertDialog(
       title:const Text('إنشاء حساب بواسطة المدير'),
       content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
         TextField(controller:display,decoration:const InputDecoration(labelText:'الاسم')),
+        TextField(controller:username,autocorrect:false,decoration:const InputDecoration(labelText:'اسم المستخدم',hintText:'@username')),
         TextField(controller:email,keyboardType:TextInputType.emailAddress,decoration:const InputDecoration(labelText:'البريد الإلكتروني')),
         TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'كلمة مرور (12 حرفاً على الأقل)')),
         DropdownButtonFormField<String>(value:role,decoration:const InputDecoration(labelText:'الصلاحية'),
@@ -82,11 +84,11 @@ class _ModulesPageState extends State<_ModulesPage> {
     )));
     if(ok==true){
       try{
-        await StudyBoxAuthService.provisionAccount(email:email.text,password:password.text,displayName:display.text,role:role);
+        await StudyBoxAuthService.provisionAccount(email:email.text,password:password.text,displayName:display.text,username:username.text,role:role);
         if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('تم إرسال طلب إنشاء الحساب')));
       }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر إنشاء الحساب: $e')));}
     }
-    email.dispose();password.dispose();display.dispose();
+    email.dispose();password.dispose();display.dispose();username.dispose();
   }
   String get title=>const ['المهام','التقويم والمواعيد','الاختبارات','التنبيهات','الملفات'][module.index];
   @override Widget build(BuildContext context)=>Scaffold(
