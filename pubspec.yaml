@@ -150,6 +150,7 @@ flutter:
     - assets/Pygments/LICENSE.txt
     - assets/Source_Code_Pro/LICENSE.md
     - assets/Source_Sans_3/LICENSE.md
+    - shorebird.yaml
 
   fonts:
     # KaTeX's custom fonts.
