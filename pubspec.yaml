@@ -144,7 +144,7 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/images/
+    - assets/app-icons/box-app-icon.webp
     - assets/KaTeX/LICENSE
     - assets/Noto_Color_Emoji/LICENSE
     - assets/Pygments/AUTHORS.txt
