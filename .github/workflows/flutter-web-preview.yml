@@ -1,0 +1,38 @@
+name: Flutter Web Preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-web:
+    name: Build Box Flutter Web
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install Flutter SDK
+        run: tools/ci/clone-flutter-sdk
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Generate Flutter web platform
+        run: flutter create --platforms=web .
+
+      - name: Build web release
+        run: flutter build web --release
+
+      - name: Upload web preview
+        uses: actions/upload-artifact@v6
+        with:
+          name: box-flutter-web
+          path: build/web/
+          if-no-files-found: error
+          retention-days: 7
