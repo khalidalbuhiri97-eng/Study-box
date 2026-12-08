@@ -84,7 +84,7 @@ class _SignInPageState extends State<_SignInPage> {
     appBar:AppBar(title:const Text('Box')),
     body:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:440),child:ListView(
       shrinkWrap:true,padding:const EdgeInsets.all(24),children:[
-        const Icon(Icons.school_outlined,size:64),const SizedBox(height:16),
+        Image.asset('assets/images/file_000000007da88207b23bfd68ac696315.png',width:92,height:92,fit:BoxFit.contain,semanticLabel:'شعار Box'),const SizedBox(height:16),
         Text(signup?'إنشاء حساب':'تسجيل الدخول',textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineSmall),
         if(signup) TextField(controller:name,decoration:const InputDecoration(labelText:'الاسم')),
         if(signup) TextField(controller:username,autocorrect:false,decoration:const InputDecoration(labelText:'اسم المستخدم الفريد',hintText:'@username',helperText:'يبدأ بـ @، أحرف إنجليزية وأرقام وشرطة سفلية')),
