@@ -359,7 +359,7 @@ class _ModulesPageState extends State<_ModulesPage> {
       final p=await db.from('profiles').select().eq('user_id',uid).maybeSingle();
       final roles=await db.from('user_roles').select('role').eq('user_id',uid);
       final members=await db.from('student_batch_members').select('batch_id,member_role,student_batches(id,name)').eq('user_id',uid).limit(1);
-      final alerts=await db.from('alerts').select('id').eq('user_id',uid).eq('status','pending');
+      final alerts=await db.from('alerts').select('id').eq('user_id',uid).isFilter('read_at',null);
       final m=(members as List).isEmpty?null:(members as List).first;
       final b=m==null?null:m['student_batches'];
       if(!mounted)return;
@@ -383,7 +383,7 @@ class _ModulesPageState extends State<_ModulesPage> {
   }
   Future<void> openAdmin()async{await Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const _BoxAdminPage()));loadIdentity();}
   Widget page()=>switch(tab){
-    _PortalTab.home=>_StudentDashboard(batchId:batchId,batchName:batchName,name:displayName??''),
+    _PortalTab.home=>_StudentDashboard(batchId:batchId,batchName:batchName,name:displayName??'',canManage:admin||representative),
     _PortalTab.chats=>const BoxChatPage(),
     _PortalTab.schedule=>_BatchSchedulePage(batchId:batchId,batchName:batchName,canManage:admin||representative),
     _PortalTab.files=>const _Files(),
@@ -449,8 +449,8 @@ class _ModulesPageState extends State<_ModulesPage> {
 }
 
 class _StudentDashboard extends StatefulWidget {
-  const _StudentDashboard({required this.batchId,required this.batchName,required this.name});
-  final String? batchId,batchName,name;
+  const _StudentDashboard({required this.batchId,required this.batchName,required this.name,required this.canManage});
+  final String? batchId,batchName,name;final bool canManage;
   @override State<_StudentDashboard> createState()=>_StudentDashboardState();
 }
 class _StudentDashboardState extends State<_StudentDashboard>{
@@ -469,6 +469,19 @@ class _StudentDashboardState extends State<_StudentDashboard>{
     }
     return {'tasks':(tasks as List).length,'exams':exams,'announcements':announcements,'schedule':schedule};
   }
+  Future<void> addAnnouncement()async{
+    final title=TextEditingController(),body=TextEditingController();bool urgent=false;
+    final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(c,u)=>AlertDialog(title:const Text('إعلان جديد للدفعة'),content:Column(mainAxisSize:MainAxisSize.min,children:[
+      TextField(controller:title,decoration:const InputDecoration(labelText:'عنوان الإعلان')),
+      TextField(controller:body,maxLines:4,decoration:const InputDecoration(labelText:'التفاصيل')),
+      SwitchListTile(value:urgent,title:const Text('تنبيه عاجل'),onChanged:(v)=>u(()=>urgent=v)),
+    ]),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('إلغاء')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('نشر'))])));
+    if(ok==true&&title.text.trim().isNotEmpty&&widget.batchId!=null){
+      try{await StudyBoxBackend.client.from('batch_announcements').insert({'batch_id':widget.batchId,'title':title.text.trim(),'body':body.text.trim(),'is_urgent':urgent});if(mounted)setState(()=>future=load());}
+      catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر نشر الإعلان: '+e.toString())));}
+    }
+    title.dispose();body.dispose();
+  }
   @override Widget build(BuildContext context)=>RefreshIndicator(onRefresh:()async{setState(()=>future=load());await future;},child:FutureBuilder<Map<String,dynamic>>(future:future,builder:(c,s){
     if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
     if(s.hasError)return ListView(children:[Padding(padding:const EdgeInsets.all(20),child:Text('تعذر تحميل لوحة الدفعة: '+s.error.toString()))]);
@@ -481,7 +494,7 @@ class _StudentDashboardState extends State<_StudentDashboard>{
       ])),
       const SizedBox(height:14),
       Row(children:[Expanded(child:metric(context,'المهام المفتوحة',(d['tasks']).toString(),Icons.task_alt)),const SizedBox(width:10),Expanded(child:metric(context,'الاختبارات القادمة',exams.length.toString(),Icons.quiz_outlined))]),
-      const SizedBox(height:20),_sectionTitle(context,'إعلانات الدفعة',Icons.campaign_outlined),
+      const SizedBox(height:20),Row(children:[Expanded(child:_sectionTitle(context,'إعلانات الدفعة',Icons.campaign_outlined)),if(widget.canManage&&widget.batchId!=null)IconButton(tooltip:'إضافة إعلان',onPressed:addAnnouncement,icon:const Icon(Icons.add_circle_outline))]),
       if(ann.isEmpty)emptyCard('لا توجد إعلانات جديدة حالياً') else ...ann.map((a)=>Card(elevation:0,child:ListTile(leading:Icon(a['is_urgent']==true?Icons.priority_high:Icons.campaign_outlined,color:a['is_urgent']==true?Colors.red:null),title:Text(a['title'].toString(),style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text(a['body']?.toString()??'')))),
       const SizedBox(height:16),_sectionTitle(context,'محاضرات اليوم',Icons.today_outlined),
       if(schedule.isEmpty)emptyCard('لا يوجد جدول مسجل لهذا اليوم') else ...schedule.map((r)=>Card(elevation:0,child:ListTile(leading:const Icon(Icons.menu_book_outlined),title:Text(r['subject'].toString()),subtitle:Text(r['starts_at'].toString()+' - '+r['ends_at'].toString()+' • '+(r['room']?.toString()??''))))),
@@ -547,7 +560,8 @@ class _StudentAlertsPageState extends State<_StudentAlertsPage>{
   Future<List<Map<String,dynamic>>>? future;
   @override void initState(){super.initState();future=load();}
   Future<List<Map<String,dynamic>>> load()async{final r=await StudyBoxBackend.client.from('alerts').select().eq('user_id',StudyBoxAuthService.currentUser!.id).order('created_at',ascending:false).limit(100);return (r as List).cast<Map<String,dynamic>>();}
-  @override Widget build(BuildContext context)=>FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return Center(child:Text('تعذر تحميل التنبيهات: '+s.error.toString()));final rows=s.data??[];if(rows.isEmpty)return const Center(child:Text('لا توجد تنبيهات حالياً'));return RefreshIndicator(onRefresh:()async{setState(()=>future=load());await future;},child:ListView.separated(padding:const EdgeInsets.all(12),itemCount:rows.length,separatorBuilder:(_,__)=>const SizedBox(height:6),itemBuilder:(c,i){final r=rows[i];return Card(elevation:0,child:ListTile(leading:const Icon(Icons.notifications_active_outlined),title:Text(r['title'].toString(),style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text(r['body']?.toString()??''),trailing:Text(r['status']?.toString()??'')));}));});
+  Future<void> markRead(String id)async{await StudyBoxBackend.client.from('alerts').update({'read_at':DateTime.now().toUtc().toIso8601String()}).eq('id',id);if(mounted)setState(()=>future=load());}
+  @override Widget build(BuildContext context)=>FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return Center(child:Text('تعذر تحميل التنبيهات: '+s.error.toString()));final rows=s.data??[];if(rows.isEmpty)return const Center(child:Text('لا توجد تنبيهات حالياً'));return RefreshIndicator(onRefresh:()async{setState(()=>future=load());await future;},child:ListView.separated(padding:const EdgeInsets.all(12),itemCount:rows.length,separatorBuilder:(_,__)=>const SizedBox(height:6),itemBuilder:(c,i){final r=rows[i];return Card(elevation:0,child:ListTile(leading:const Icon(Icons.notifications_active_outlined),title:Text(r['title'].toString(),style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text(r['body']?.toString()??''),trailing:Icon(r['read_at']==null?Icons.mark_email_unread_outlined:Icons.drafts_outlined),onTap:()=>markRead(r['id'].toString())));}));});
 }
 
 class _BoxSettingsPage extends StatefulWidget {
