@@ -1430,7 +1430,7 @@ class ZulipLocalizationsAr extends ZulipLocalizations {
   String get scrollToBottomTooltip => 'Scroll to bottom';
 
   @override
-  String get zulipAppTitle => 'Zulip';
+  String get zulipAppTitle => 'Box';
 
   @override
   String get topicListEmptyPlaceholderHeader => 'There are no topics here yet.';
