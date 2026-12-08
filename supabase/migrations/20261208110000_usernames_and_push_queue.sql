@@ -38,6 +38,10 @@ end;
 $$;
 
 alter table public.notification_deliveries
+  add column if not exists next_attempt_at timestamptz not null default now(),
+  add column if not exists locked_at timestamptz;
+
+alter table public.notification_deliveries
   drop constraint if exists notification_deliveries_status_check;
 alter table public.notification_deliveries
   add constraint notification_deliveries_status_check
@@ -49,7 +53,7 @@ create extension if not exists pg_net;
 create index if not exists alerts_due_pending_idx
   on public.alerts (trigger_at) where status = 'pending';
 create index if not exists notification_deliveries_queue_idx
-  on public.notification_deliveries (created_at) where status = 'queued';
+  on public.notification_deliveries (next_attempt_at, created_at) where status = 'queued';
 create index if not exists device_tokens_active_user_idx
   on public.device_tokens (user_id, platform) where revoked_at is null;
 create unique index if not exists notification_deliveries_alert_channel_unique
