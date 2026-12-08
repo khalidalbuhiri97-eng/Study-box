@@ -1,5 +1,5 @@
 {
-  "aboutPageTitle": "About Zulip",
+  "aboutPageTitle": "About Box",
   "@aboutPageTitle": {
     "description": "Title for About Zulip page."
   },
@@ -1717,7 +1717,7 @@
   "@scrollToBottomTooltip": {
     "description": "Tooltip for button to scroll to bottom."
   },
-  "zulipAppTitle": "Study-box",
+  "zulipAppTitle": "Box",
   "@zulipAppTitle": {
     "description": "The Study-box application name."
   },
