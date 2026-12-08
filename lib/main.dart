@@ -19,22 +19,9 @@ Future<void> main() async {
   mainInit();
   await StudyBoxBackend.initialize();
 
-  // StudyBoxHubPage uses Material widgets (Scaffold, AppBar, dialogs, etc.).
-  // It must be hosted by MaterialApp to provide Directionality, Theme,
-  // MediaQuery and the Material localization delegates.
-  runApp(
-    MaterialApp(
-      title: 'Box',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF315C9B),
-        ),
-      ),
-      home: const StudyBoxHubPage(),
-    ),
-  );
+  // StudyBoxHubPage owns the single MaterialApp for Box, including its
+  // locale, theme, navigation and authentication routing.
+  runApp(const StudyBoxHubPage());
 }
 
 /// Everything [main] does short of [runApp].
