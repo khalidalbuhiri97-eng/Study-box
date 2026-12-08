@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 import 'licenses.dart';
 import 'study_box/backend.dart';
@@ -18,7 +18,23 @@ import 'notifications/ios_service.dart';
 Future<void> main() async {
   mainInit();
   await StudyBoxBackend.initialize();
-  runApp(const StudyBoxHubPage());
+
+  // StudyBoxHubPage uses Material widgets (Scaffold, AppBar, dialogs, etc.).
+  // It must be hosted by MaterialApp to provide Directionality, Theme,
+  // MediaQuery and the Material localization delegates.
+  runApp(
+    MaterialApp(
+      title: 'Box',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF315C9B),
+        ),
+      ),
+      home: const StudyBoxHubPage(),
+    ),
+  );
 }
 
 /// Everything [main] does short of [runApp].
