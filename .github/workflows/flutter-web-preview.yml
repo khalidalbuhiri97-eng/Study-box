@@ -1,11 +1,9 @@
 name: Flutter Web Preview
 
 on:
+  # This is an Android-first app. Web preview is kept available on demand,
+  # but is not run automatically because sqlite3/FFI dependencies are native-only.
   workflow_dispatch:
-  push:
-    branches:
-      - main
-  pull_request:
 
 permissions:
   contents: read
