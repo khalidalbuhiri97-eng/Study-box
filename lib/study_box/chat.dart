@@ -119,7 +119,7 @@ class _BoxConversationPageState extends State<BoxConversationPage>{
     showModalBottomSheet<void>(context:context,builder:(c)=>SafeArea(child:Wrap(children:[
       ListTile(leading:const Icon(Icons.reply),title:const Text('الرد على الرسالة'),onTap:(){Navigator.pop(c);setState(() { replyId=m['id'].toString(); replyBody=m['body'].toString(); });}),
       Padding(padding:const EdgeInsets.symmetric(horizontal:16,vertical:8),child:Wrap(spacing:10,children:['👍','❤️','😂','👏','🎓','🔥'].map((e)=>ActionChip(label:Text(e),onPressed:(){Navigator.pop(c);react(m['id'].toString(),e);})).toList())),
-      if(m['sender_id']==uid)ListTile(leading:const Icon(Icons.delete_outline),title:const Text('حذف الرسالة'),onTap:()async{Navigator.pop(c);await db.from('box_messages').update({'deleted_at':DateTime.now().toUtc().toIso8601String(),'body':'','message_type':'system'}).eq('id',m['id']);load();}),
+      if(m['sender_id']==uid)ListTile(leading:const Icon(Icons.delete_outline),title:const Text('حذف الرسالة'),onTap:()async{Navigator.pop(c);await db.from('box_messages').update({'deleted_at':DateTime.now().toUtc().toIso8601String(),'body':'','message_type':'system'}).eq('id',m['id'].toString());load();}),
     ])));
   }
   String time(dynamic raw){final d=DateTime.tryParse(raw?.toString()??'')?.toLocal();if(d==null)return '';return d.hour.toString().padLeft(2,'0')+':'+d.minute.toString().padLeft(2,'0');}
