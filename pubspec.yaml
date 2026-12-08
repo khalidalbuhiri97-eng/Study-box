@@ -259,6 +259,6 @@ flutter:
 patrol:
   app_name: Box
   android:
-    package_name: com.zulipmobile
+    package_name: com.box.app
   ios:
     bundle_id: org.zulip.Zulip
