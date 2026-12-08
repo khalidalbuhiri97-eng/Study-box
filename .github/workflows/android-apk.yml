@@ -30,6 +30,13 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
+      - name: Generate Box Android launcher icon
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          magick assets/app-icons/box-app-icon.webp -resize 432x432^ -gravity center -extent 432x432 android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.webp
+
       - name: Build release APK
         run: >-
           flutter build apk --release
