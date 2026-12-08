@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'backend.dart';
 import 'auth_service.dart';
-import 'chat.dart';
 import 'student_platform.dart';
 
 String _mimeTypeForName(String name) {
