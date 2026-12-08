@@ -90,7 +90,7 @@ class _BoxConversationPageState extends State<BoxConversationPage>{
   @override void dispose(){channel?.unsubscribe();text.dispose();scroll.dispose();super.dispose();}
   Future<void> load()async{try{final r=await db.from('box_messages').select().eq('conversation_id',id).isFilter('deleted_at',null).order('created_at').limit(300);if(mounted)setState((){messages=(r as List).cast<Map<String,dynamic>>();loading=false;});await db.from('box_conversation_members').update({'last_read_at':DateTime.now().toUtc().toIso8601String()}).eq('conversation_id',id).eq('user_id',uid);WidgetsBinding.instance.addPostFrameCallback((_)=>bottom());}catch(e){if(mounted)setState(()=>loading=false);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر تحميل الرسائل: '+e.toString())));}}
   void bottom(){if(scroll.hasClients)scroll.animateTo(scroll.position.maxScrollExtent,duration:const Duration(milliseconds:180),curve:Curves.easeOut);}
-  Future<void> send()async{final body=text.text.trim();if(body.isEmpty||sending)return;setState(()=>sending=true);text.clear();try{final payload=<String,dynamic>{'conversation_id':id,'sender_id':uid,'body':body};if(replyId!=null)payload['reply_to_id']=replyId;final r=await db.from('box_messages').insert(payload).select().single();if(mounted&&!messages.any((m)=>m['id']==r['id']))setState(()=>messages.add(r));setState(()=>{replyId=null,replyBody=null});bottom();}catch(e){text.text=body;if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('فشل إرسال الرسالة: '+e.toString())));}finally{if(mounted)setState(()=>sending=false);}}
+  Future<void> send()async{final body=text.text.trim();if(body.isEmpty||sending)return;setState(()=>sending=true);text.clear();try{final payload=<String,dynamic>{'conversation_id':id,'sender_id':uid,'body':body};if(replyId!=null)payload['reply_to_id']=replyId;final r=await db.from('box_messages').insert(payload).select().single();if(mounted&&!messages.any((m)=>m['id']==r['id']))setState(()=>messages.add(r));setState(() { replyId=null; replyBody=null; });bottom();}catch(e){text.text=body;if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('فشل إرسال الرسالة: '+e.toString())));}finally{if(mounted)setState(()=>sending=false);}}
   Future<void> attach()async{
     final f=await FilePicker.pickFile();if(f==null)return;
     try{
@@ -117,7 +117,7 @@ class _BoxConversationPageState extends State<BoxConversationPage>{
   }
   void messageActions(Map<String,dynamic> m){
     showModalBottomSheet<void>(context:context,builder:(c)=>SafeArea(child:Wrap(children:[
-      ListTile(leading:const Icon(Icons.reply),title:const Text('الرد على الرسالة'),onTap:(){Navigator.pop(c);setState(()=>{replyId=m['id'].toString();replyBody=m['body'].toString();});}),
+      ListTile(leading:const Icon(Icons.reply),title:const Text('الرد على الرسالة'),onTap:(){Navigator.pop(c);setState(() { replyId=m['id'].toString(); replyBody=m['body'].toString(); });}),
       Padding(padding:const EdgeInsets.symmetric(horizontal:16,vertical:8),child:Wrap(spacing:10,children:['👍','❤️','😂','👏','🎓','🔥'].map((e)=>ActionChip(label:Text(e),onPressed:(){Navigator.pop(c);react(m['id'].toString(),e);})).toList())),
       if(m['sender_id']==uid)ListTile(leading:const Icon(Icons.delete_outline),title:const Text('حذف الرسالة'),onTap:()async{Navigator.pop(c);await db.from('box_messages').update({'deleted_at':DateTime.now().toUtc().toIso8601String(),'body':'','message_type':'system'}).eq('id',m['id']);load();}),
     ])));
