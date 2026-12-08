@@ -10,7 +10,7 @@ class StudyBoxHubPage extends StatefulWidget {
 }
 class _StudyBoxHubPageState extends State<StudyBoxHubPage> {
   @override Widget build(BuildContext context) {
-    if (!StudyBoxBackend.isInitialized) return const Scaffold(body: Center(child: Text('تعذر الاتصال بخدمات Study-box')));
+    if (!StudyBoxBackend.isInitialized) return const Scaffold(body: Center(child: Text('تعذر الاتصال بخدمات Box')));
     return StreamBuilder<AuthState>(
       stream: StudyBoxAuthService.authChanges,
       builder: (_, __) => StudyBoxAuthService.currentUser == null
@@ -36,7 +36,7 @@ class _SignInPageState extends State<_SignInPage> {
     if(mounted)setState(()=>busy=false);
   }
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Study-box')),
+    appBar:AppBar(title:const Text('Box')),
     body:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:440),child:ListView(
       shrinkWrap:true,padding:const EdgeInsets.all(24),children:[
         const Icon(Icons.school_outlined,size:64),const SizedBox(height:16),
