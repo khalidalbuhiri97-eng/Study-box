@@ -62,8 +62,9 @@ jobs:
             echo "Shorebird release attempt $attempt of 3"
             if shorebird release android --artifact apk; then
               exit 0
+            else
+              status=$?
             fi
-            status=$?
             if [ "$attempt" -eq 3 ]; then
               exit "$status"
             fi
