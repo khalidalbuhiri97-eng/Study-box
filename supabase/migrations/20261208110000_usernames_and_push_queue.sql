@@ -14,7 +14,8 @@ begin
 end $$;
 
 create unique index if not exists profiles_username_lower_unique
-  on public.profiles (lower(username)) where username is not null;
+  on public.profiles (lower(username));
+alter table public.profiles alter column username set not null;
 
 create or replace function public.handle_new_studybox_user()
 returns trigger language plpgsql security definer set search_path = ''
@@ -37,6 +38,9 @@ alter table public.notification_deliveries
 alter table public.notification_deliveries
   add constraint notification_deliveries_status_check
   check (status in ('queued','processing','sent','failed'));
+
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
 
 create index if not exists alerts_due_pending_idx
   on public.alerts (trigger_at) where status = 'pending';
