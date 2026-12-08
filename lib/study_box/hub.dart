@@ -376,6 +376,7 @@ class _ModulesPageState extends State<_ModulesPage> {
     }catch(_){if(mounted)setState(()=>loading=false);}
   }
   String get title=>const ['الرئيسية','القنوات والمجموعات','الجداول والاختبارات','الملفات','التنبيهات'][tab.index];
+  String get roleLabel=>!kDebugMode||previewRole=='auto'?(admin?'مدير':representative?'مندوب الدفعة':'طالب'):'معاينة: '+({'student':'طالب','representative':'مندوب الدفعة','admin':'مدير'}[previewRole]??'الدور الفعلي');
   void go(_PortalTab t){Navigator.maybePop(context);setState(()=>tab=t);}
   Future<void> openSettings()async{
     await Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>_BoxSettingsPage(name:displayName??'',prefs:prefs,onSaved:(n,p,m){setState((){displayName=n;prefs=p;});BoxThemeController.mode.value=m;})));
@@ -408,7 +409,7 @@ class _ModulesPageState extends State<_ModulesPage> {
           const CircleAvatar(radius:27,backgroundColor:Colors.white24,child:Icon(Icons.school_rounded,color:Colors.white,size:28)),
           const SizedBox(height:10),Text(displayName?.isNotEmpty==true?displayName!:'مرحباً بك في Box',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w800,fontSize:17)),
           Text(username??StudyBoxAuthService.currentUser?.email??'',style:const TextStyle(color:Colors.white70,fontSize:12)),
-          const SizedBox(height:8),Text(admin?'مدير':representative?'مندوب الدفعة':'طالب',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w700)),
+          const SizedBox(height:8),Text(roleLabel,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w700)),
         ])),
         Expanded(child:ListView(children:[
           drawerItem(Icons.dashboard_outlined,'لوحة الدفعة',_PortalTab.home),
