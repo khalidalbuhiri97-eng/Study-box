@@ -18,6 +18,8 @@ In Supabase Dashboard > Edge Functions > Secrets, add:
 
 - Name: `FCM_SERVICE_ACCOUNT_JSON`
 - Value: the complete Firebase service-account JSON document.
+- Name: `NOTIFICATION_WORKER_SECRET`
+- Value: a new, long random secret used only by the scheduled worker.
 
 The worker uses the server-side `SUPABASE_SERVICE_ROLE_KEY` environment variable provided by Supabase. Never place this key in the Flutter app.
 
@@ -28,6 +30,7 @@ After adding the Firebase secret, store the Supabase service-role key in Vault (
 ```sql
 select vault.create_secret('https://laeslalwipuoxftspcir.supabase.co', 'box_project_url');
 select vault.create_secret('YOUR_SUPABASE_SERVICE_ROLE_KEY', 'box_worker_service_key');
+select vault.create_secret('THE_SAME_RANDOM_WORKER_SECRET', 'box_notification_worker_secret');
 ```
 
 Then schedule the Edge Function every minute:
@@ -43,7 +46,7 @@ select cron.schedule(
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
       'apikey', (select decrypted_secret from vault.decrypted_secrets where name = 'box_worker_service_key'),
-      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'box_worker_service_key')
+      'x-worker-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'box_notification_worker_secret')
     ),
     body := jsonb_build_object('source', 'pg_cron')
   );
