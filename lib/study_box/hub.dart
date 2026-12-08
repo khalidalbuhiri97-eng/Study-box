@@ -469,6 +469,16 @@ class _StudentDashboardState extends State<_StudentDashboard>{
     }
     return {'tasks':(tasks as List).length,'exams':exams,'announcements':announcements,'schedule':schedule};
   }
+  Future<void> editAnnouncement(Map<String,dynamic> row)async{
+    final title=TextEditingController(text:row['title']?.toString()??''),body=TextEditingController(text:row['body']?.toString()??'');bool urgent=row['is_urgent']==true;
+    final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(c,u)=>AlertDialog(title:const Text('تعديل إعلان الدفعة'),content:Column(mainAxisSize:MainAxisSize.min,children:[
+      TextField(controller:title,decoration:const InputDecoration(labelText:'عنوان الإعلان')),
+      TextField(controller:body,maxLines:4,decoration:const InputDecoration(labelText:'التفاصيل')),
+      SwitchListTile(value:urgent,title:const Text('تنبيه عاجل'),onChanged:(v)=>u(()=>urgent=v)),
+    ]),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('إلغاء')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('حفظ'))])));
+    if(ok==true){try{await StudyBoxBackend.client.from('batch_announcements').update({'title':title.text.trim(),'body':body.text.trim(),'is_urgent':urgent}).eq('id',row['id']);if(mounted)setState(()=>future=load());}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر تعديل الإعلان: '+e.toString())));}}
+    title.dispose();body.dispose();
+  }
   Future<void> addAnnouncement()async{
     final title=TextEditingController(),body=TextEditingController();bool urgent=false;
     final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(c,u)=>AlertDialog(title:const Text('إعلان جديد للدفعة'),content:Column(mainAxisSize:MainAxisSize.min,children:[
@@ -495,7 +505,7 @@ class _StudentDashboardState extends State<_StudentDashboard>{
       const SizedBox(height:14),
       Row(children:[Expanded(child:metric(context,'المهام المفتوحة',(d['tasks']).toString(),Icons.task_alt)),const SizedBox(width:10),Expanded(child:metric(context,'الاختبارات القادمة',exams.length.toString(),Icons.quiz_outlined))]),
       const SizedBox(height:20),Row(children:[Expanded(child:_sectionTitle(context,'إعلانات الدفعة',Icons.campaign_outlined)),if(widget.canManage&&widget.batchId!=null)IconButton(tooltip:'إضافة إعلان',onPressed:addAnnouncement,icon:const Icon(Icons.add_circle_outline))]),
-      if(ann.isEmpty)emptyCard('لا توجد إعلانات جديدة حالياً') else ...ann.map((a)=>Card(elevation:0,child:ListTile(leading:Icon(a['is_urgent']==true?Icons.priority_high:Icons.campaign_outlined,color:a['is_urgent']==true?Colors.red:null),title:Text(a['title'].toString(),style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text(a['body']?.toString()??'')))),
+      if(ann.isEmpty)emptyCard('لا توجد إعلانات جديدة حالياً') else ...ann.map((a)=>Card(elevation:0,child:ListTile(leading:Icon(a['is_urgent']==true?Icons.priority_high:Icons.campaign_outlined,color:a['is_urgent']==true?Colors.red:null),title:Text(a['title'].toString(),style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text(a['body']?.toString()??''),onTap:widget.canManage?()=>editAnnouncement(a):null))),
       const SizedBox(height:16),_sectionTitle(context,'محاضرات اليوم',Icons.today_outlined),
       if(schedule.isEmpty)emptyCard('لا يوجد جدول مسجل لهذا اليوم') else ...schedule.map((r)=>Card(elevation:0,child:ListTile(leading:const Icon(Icons.menu_book_outlined),title:Text(r['subject'].toString()),subtitle:Text(r['starts_at'].toString()+' - '+r['ends_at'].toString()+' • '+(r['room']?.toString()??''))))),
       const SizedBox(height:16),_sectionTitle(context,'الاختبارات القادمة',Icons.event_available_outlined),
@@ -517,6 +527,31 @@ class _BatchSchedulePageState extends State<_BatchSchedulePage>{
   @override void initState(){super.initState();future=load();}
   Future<List<Map<String,dynamic>>> load()async{if(widget.batchId==null)return [];final table=selected==0?'batch_schedule_items':'batch_exams';final r=await StudyBoxBackend.client.from(table).select().eq('batch_id',widget.batchId!).order(selected==0?'weekday':'starts_at');return (r as List).cast<Map<String,dynamic>>();}
   void refresh()=>setState(()=>future=load());
+  Future<void> editRow(Map<String,dynamic> row)async{
+    if(selected==0){
+      final subject=TextEditingController(text:row['subject']?.toString()??''),teacher=TextEditingController(text:row['instructor']?.toString()??''),room=TextEditingController(text:row['room']?.toString()??'');
+      int day=(row['weekday'] as num).toInt();final st=row['starts_at'].toString().split(':');final en=row['ends_at'].toString().split(':');
+      TimeOfDay from=TimeOfDay(hour:int.parse(st[0]),minute:int.parse(st[1])),to=TimeOfDay(hour:int.parse(en[0]),minute:int.parse(en[1]));
+      final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(c,u)=>AlertDialog(title:const Text('تعديل المحاضرة'),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
+        TextField(controller:subject,decoration:const InputDecoration(labelText:'المادة')),
+        DropdownButtonFormField<int>(value:day,decoration:const InputDecoration(labelText:'اليوم'),items:const [DropdownMenuItem(value:1,child:Text('الإثنين')),DropdownMenuItem(value:2,child:Text('الثلاثاء')),DropdownMenuItem(value:3,child:Text('الأربعاء')),DropdownMenuItem(value:4,child:Text('الخميس')),DropdownMenuItem(value:5,child:Text('الجمعة')),DropdownMenuItem(value:6,child:Text('السبت')),DropdownMenuItem(value:7,child:Text('الأحد'))],onChanged:(v)=>u(()=>day=v??1)),
+        TextField(controller:teacher,decoration:const InputDecoration(labelText:'المحاضر')),TextField(controller:room,decoration:const InputDecoration(labelText:'القاعة')),
+        ListTile(title:const Text('من'),subtitle:Text(from.format(c)),onTap:()async{final t=await showTimePicker(context:c,initialTime:from);if(t!=null)u(()=>from=t);}),
+        ListTile(title:const Text('إلى'),subtitle:Text(to.format(c)),onTap:()async{final t=await showTimePicker(context:c,initialTime:to);if(t!=null)u(()=>to=t);}),
+      ])),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('إلغاء')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('حفظ'))])));
+      if(ok==true){try{await StudyBoxBackend.client.from('batch_schedule_items').update({'subject':subject.text.trim(),'weekday':day,'starts_at':from.hour.toString().padLeft(2,'0')+':'+from.minute.toString().padLeft(2,'0')+':00','ends_at':to.hour.toString().padLeft(2,'0')+':'+to.minute.toString().padLeft(2,'0')+':00','instructor':teacher.text.trim(),'room':room.text.trim(),'updated_at':DateTime.now().toUtc().toIso8601String()}).eq('id',row['id']);refresh();}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر تعديل المحاضرة: '+e.toString())));}}
+      subject.dispose();teacher.dispose();room.dispose();
+    }else{
+      final title=TextEditingController(text:row['title']?.toString()??''),subject=TextEditingController(text:row['subject']?.toString()??''),place=TextEditingController(text:row['location']?.toString()??'');
+      DateTime date=DateTime.parse(row['starts_at'].toString()).toLocal();
+      final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(c,u)=>AlertDialog(title:const Text('تعديل الاختبار'),content:Column(mainAxisSize:MainAxisSize.min,children:[
+        TextField(controller:title,decoration:const InputDecoration(labelText:'العنوان')),TextField(controller:subject,decoration:const InputDecoration(labelText:'المادة')),TextField(controller:place,decoration:const InputDecoration(labelText:'المكان')),
+        ListTile(title:const Text('موعد الاختبار'),subtitle:Text(date.toString().substring(0,16)),onTap:()async{final day=await showDatePicker(context:c,initialDate:date,firstDate:DateTime.now(),lastDate:DateTime(2100));if(day!=null){final t=await showTimePicker(context:c,initialTime:TimeOfDay.fromDateTime(date));if(t!=null)u(()=>date=DateTime(day.year,day.month,day.day,t.hour,t.minute));}}),
+      ]),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('إلغاء')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('حفظ'))])));
+      if(ok==true){try{await StudyBoxBackend.client.from('batch_exams').update({'title':title.text.trim(),'subject':subject.text.trim(),'location':place.text.trim(),'starts_at':date.toUtc().toIso8601String(),'updated_at':DateTime.now().toUtc().toIso8601String()}).eq('id',row['id']);refresh();}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر تعديل الاختبار: '+e.toString())));}}
+      title.dispose();subject.dispose();place.dispose();
+    }
+  }
   Future<void> addSchedule()async{
     final subject=TextEditingController(),room=TextEditingController(),teacher=TextEditingController();int day=DateTime.now().weekday;TimeOfDay from=const TimeOfDay(hour:8,minute:0),to=const TimeOfDay(hour:9,minute:0);
     final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(c,u)=>AlertDialog(title:const Text('إضافة محاضرة'),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
@@ -547,7 +582,7 @@ class _BatchSchedulePageState extends State<_BatchSchedulePage>{
       if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
       if(s.hasError)return Center(child:Text('تعذر تحميل البيانات: '+s.error.toString()));
       final rows=s.data??[];if(rows.isEmpty)return Center(child:Text(selected==0?'لم تتم إضافة جدول أسبوعي بعد':'لا توجد اختبارات قادمة'));
-      return RefreshIndicator(onRefresh:()async{refresh();await future;},child:ListView.builder(padding:const EdgeInsets.all(12),itemCount:rows.length,itemBuilder:(c,i){final r=rows[i],isSchedule=selected==0;final sub=isSchedule?r['subject'].toString():r['title'].toString();final detail=isSchedule?('اليوم '+r['weekday'].toString()+' • '+r['starts_at'].toString()+' - '+r['ends_at'].toString()):DateTime.parse(r['starts_at'].toString()).toLocal().toString();return Card(elevation:0,child:ListTile(leading:CircleAvatar(child:Icon(isSchedule?Icons.menu_book_outlined:Icons.quiz_outlined)),title:Text(sub,style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text(detail),trailing:widget.canManage?IconButton(icon:const Icon(Icons.delete_outline),onPressed:()=>remove(isSchedule?'batch_schedule_items':'batch_exams',r['id'].toString())):null));}));})),
+      return RefreshIndicator(onRefresh:()async{refresh();await future;},child:ListView.builder(padding:const EdgeInsets.all(12),itemCount:rows.length,itemBuilder:(c,i){final r=rows[i],isSchedule=selected==0;final sub=isSchedule?r['subject'].toString():r['title'].toString();final detail=isSchedule?('اليوم '+r['weekday'].toString()+' • '+r['starts_at'].toString()+' - '+r['ends_at'].toString()):DateTime.parse(r['starts_at'].toString()).toLocal().toString();return Card(elevation:0,child:ListTile(leading:CircleAvatar(child:Icon(isSchedule?Icons.menu_book_outlined:Icons.quiz_outlined)),title:Text(sub,style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text(detail),trailing:widget.canManage?PopupMenuButton<String>(onSelected:(v)=>v=='edit'?editRow(r):remove(isSchedule?'batch_schedule_items':'batch_exams',r['id'].toString()),itemBuilder:(_)=>const [PopupMenuItem(value:'edit',child:Text('تعديل')),PopupMenuItem(value:'delete',child:Text('حذف'))]):null));}));})),
     if(widget.canManage&&widget.batchId!=null)Padding(padding:const EdgeInsets.all(12),child:FilledButton.icon(onPressed:selected==0?addSchedule:addExam,icon:const Icon(Icons.add),label:Text(selected==0?'إضافة محاضرة':'إضافة اختبار'))),
   ]);
 }
