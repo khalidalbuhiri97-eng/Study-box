@@ -1,4 +1,5 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:mime/mime.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -97,7 +98,7 @@ class _BoxConversationPageState extends State<BoxConversationPage>{
       if(bytes.length>50*1024*1024)throw Exception('الحد الأقصى للمرفق 50 ميجابايت');
       final safe=f.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'),'_');
       final path=id+'/'+uid+'/'+DateTime.now().microsecondsSinceEpoch.toString()+'_'+safe;
-      await db.storage.from('box-chat-files').uploadBinary(path,bytes,fileOptions:FileOptions(contentType:'application/octet-stream'));
+      await db.storage.from('box-chat-files').uploadBinary(path,bytes,fileOptions:FileOptions(contentType:lookupMimeType(f.name)??'application/octet-stream'));
       final msg=await db.from('box_messages').insert({'conversation_id':id,'sender_id':uid,'body':f.name,'message_type':'file'}).select().single();
       await db.from('box_message_attachments').insert({'message_id':msg['id'],'conversation_id':id,'uploaded_by':uid,'file_name':f.name,'object_path':path,'size_bytes':bytes.length});
       if(mounted){setState(()=>messages.add(msg));bottom();}
