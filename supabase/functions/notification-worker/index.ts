@@ -76,9 +76,14 @@ Deno.serve(async (req: Request) => {
     return json({ error: error instanceof Error ? error.message : "FCM authentication failed" }, 502);
   }
 
+  await admin.from("notification_deliveries").update({ status: "queued", locked_at: null })
+    .eq("status", "processing")
+    .lt("locked_at", new Date(Date.now() - 5 * 60_000).toISOString());
+
   const { data: queued, error: queueError } = await admin
     .from("notification_deliveries")
     .select("id, alert_id, user_id, attempt_count")
+    .lte("next_attempt_at", new Date().toISOString())
     .eq("channel", "push")
     .eq("status", "queued")
     .order("created_at", { ascending: true })
@@ -93,7 +98,7 @@ Deno.serve(async (req: Request) => {
   for (const item of queued ?? []) {
     if (!item.alert_id) {
       await admin.from("notification_deliveries").update({
-        status: "failed", last_error: "Missing alert reference",
+        status: "failed", locked_at: null, last_error: "Missing alert reference",
       }).eq("id", item.id);
       failed++;
       continue;
@@ -107,7 +112,7 @@ Deno.serve(async (req: Request) => {
 
     if (!alert || alert.status !== "pending") {
       await admin.from("notification_deliveries").update({
-        status: "failed", last_error: "Alert is missing or no longer pending",
+        status: "failed", locked_at: null, last_error: "Alert is missing or no longer pending",
       }).eq("id", item.id).eq("status", "queued");
       failed++;
       continue;
@@ -119,7 +124,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: claim } = await admin
       .from("notification_deliveries")
-      .update({ status: "processing", attempt_count: (item.attempt_count ?? 0) + 1 })
+      .update({ status: "processing", locked_at: new Date().toISOString(), attempt_count: (item.attempt_count ?? 0) + 1 })
       .eq("id", item.id)
       .eq("status", "queued")
       .select("id")
@@ -136,7 +141,7 @@ Deno.serve(async (req: Request) => {
     if (tokenError || !tokens?.length) {
       const reason = tokenError ? "Unable to load device tokens" : "No active device token registered";
       await admin.from("notification_deliveries").update({
-        status: "failed", last_error: reason,
+        status: "failed", locked_at: null, last_error: reason,
       }).eq("id", item.id);
       await admin.from("alerts").update({ status: "failed" }).eq("id", alert.id);
       failed++;
@@ -144,6 +149,7 @@ Deno.serve(async (req: Request) => {
     }
 
     let delivered = 0;
+    let transientFailure = false;
     const errors: string[] = [];
     for (const device of tokens) {
       const response = await fetch(
@@ -175,7 +181,8 @@ Deno.serve(async (req: Request) => {
       } else {
         const details = await response.text();
         errors.push(details.slice(0, 300));
-        if (response.status === 404 || response.status === 400) {
+        if (response.status === 429 || response.status >= 500) transientFailure = true;
+        if (response.status === 404) {
           await admin.from("device_tokens").update({ revoked_at: new Date().toISOString() })
             .eq("id", device.id);
         }
@@ -184,13 +191,21 @@ Deno.serve(async (req: Request) => {
 
     if (delivered > 0) {
       await admin.from("notification_deliveries").update({
-        status: "sent", delivered_at: new Date().toISOString(), last_error: null,
+        status: "sent", locked_at: null, delivered_at: new Date().toISOString(), last_error: null,
       }).eq("id", item.id);
       await admin.from("alerts").update({ status: "sent" }).eq("id", alert.id);
       sent++;
+    } else if (transientFailure && (item.attempt_count ?? 0) + 1 < 5) {
+      const delayMinutes = Math.min(30, 2 ** ((item.attempt_count ?? 0) + 1));
+      await admin.from("notification_deliveries").update({
+        status: "queued", locked_at: null,
+        next_attempt_at: new Date(Date.now() + delayMinutes * 60_000).toISOString(),
+        last_error: errors.join("; ").slice(0, 2000) || "Temporary FCM failure",
+      }).eq("id", item.id);
+      deferred++;
     } else {
       await admin.from("notification_deliveries").update({
-        status: "failed", last_error: errors.join("; ").slice(0, 2000) || "FCM delivery failed",
+        status: "failed", locked_at: null, last_error: errors.join("; ").slice(0, 2000) || "FCM delivery failed",
       }).eq("id", item.id);
       await admin.from("alerts").update({ status: "failed" }).eq("id", alert.id);
       failed++;
