@@ -4,7 +4,7 @@
 #   https://github.com/flutter/flutter/blob/main/packages/flutter_tools/templates/app/pubspec.yaml.tmpl
 
 name: zulip
-description: A Zulip client for Android and iOS
+description: Study-box personal workspace for messaging and productivity
 publish_to: 'none'
 
 # Keep the last two numbers equal; see docs/release.md.
