@@ -23,7 +23,7 @@ val keystoreProperties: Properties? = try {
 }
 
 android {
-    namespace = "com.zulip.flutter"
+    namespace = "com.box.app"
 
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -34,7 +34,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.zulipmobile"
+        applicationId = "com.box.app"
         minSdk = 26
         targetSdk = flutter.targetSdkVersion
         // These are synced to local.properties from pubspec.yaml by the flutter tool.
