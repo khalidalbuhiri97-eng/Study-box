@@ -56,9 +56,41 @@ class _ModulesPage extends StatefulWidget {
 }
 class _ModulesPageState extends State<_ModulesPage> {
   _Module module=_Module.tasks;
+  bool _isAdmin=false;
+  @override void initState(){super.initState();_checkAdmin();}
+  Future<void> _checkAdmin() async {
+    try {
+      final id=StudyBoxAuthService.currentUser!.id;
+      final rows=await StudyBoxBackend.client.from('user_roles').select('role').eq('user_id',id);
+      if(mounted)setState(()=>_isAdmin=(rows as List).any((r)=>r['role']=='admin'));
+    } catch (_) {}
+  }
+  Future<void> _createAccount() async {
+    final email=TextEditingController(), password=TextEditingController(), display=TextEditingController();
+    String role='user';
+    final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(c,update)=>AlertDialog(
+      title:const Text('إنشاء حساب بواسطة المدير'),
+      content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
+        TextField(controller:display,decoration:const InputDecoration(labelText:'الاسم')),
+        TextField(controller:email,keyboardType:TextInputType.emailAddress,decoration:const InputDecoration(labelText:'البريد الإلكتروني')),
+        TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'كلمة مرور (12 حرفاً على الأقل)')),
+        DropdownButtonFormField<String>(value:role,decoration:const InputDecoration(labelText:'الصلاحية'),
+          items:const [DropdownMenuItem(value:'user',child:Text('مستخدم')),DropdownMenuItem(value:'admin',child:Text('مدير'))],
+          onChanged:(v)=>update(()=>role=v??'user')),
+      ])),
+      actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('إلغاء')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('إنشاء'))],
+    )));
+    if(ok==true){
+      try{
+        await StudyBoxAuthService.provisionAccount(email:email.text,password:password.text,displayName:display.text,role:role);
+        if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('تم إرسال طلب إنشاء الحساب')));
+      }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر إنشاء الحساب: $e')));}
+    }
+    email.dispose();password.dispose();display.dispose();
+  }
   String get title=>const ['المهام','التقويم والمواعيد','الاختبارات','التنبيهات','الملفات'][module.index];
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:Text(title),actions:[IconButton(tooltip:'تسجيل الخروج',icon:const Icon(Icons.logout),onPressed:()=>StudyBoxAuthService.signOut())]),
+    appBar:AppBar(title:Text(title),actions:[if(_isAdmin) IconButton(tooltip:'إدارة الحسابات',icon:const Icon(Icons.admin_panel_settings_outlined),onPressed:_createAccount),IconButton(tooltip:'تسجيل الخروج',icon:const Icon(Icons.logout),onPressed:()=>StudyBoxAuthService.signOut())]),
     body:module==_Module.files?const _Files():_Records(module:module),
     bottomNavigationBar:NavigationBar(selectedIndex:module.index,onDestinationSelected:(i)=>setState(()=>module=_Module.values[i]),destinations:const[
       NavigationDestination(icon:Icon(Icons.checklist),label:'المهام'),
