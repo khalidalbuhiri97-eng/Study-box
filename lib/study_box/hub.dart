@@ -4,6 +4,28 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'backend.dart';
 import 'auth_service.dart';
 
+String _mimeTypeForName(String name) {
+  final extension = name.split('.').last.toLowerCase();
+  return switch (extension) {
+    'pdf' => 'application/pdf',
+    'png' => 'image/png',
+    'jpg' || 'jpeg' => 'image/jpeg',
+    'webp' => 'image/webp',
+    'gif' => 'image/gif',
+    'txt' => 'text/plain',
+    'csv' => 'text/csv',
+    'doc' => 'application/msword',
+    'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'xls' => 'application/vnd.ms-excel',
+    'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'ppt' => 'application/vnd.ms-powerpoint',
+    'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'mp3' => 'audio/mpeg',
+    'mp4' => 'video/mp4',
+    _ => 'application/octet-stream',
+  };
+}
+
 class StudyBoxHubPage extends StatefulWidget {
   const StudyBoxHubPage({super.key});
   @override State<StudyBoxHubPage> createState() => _StudyBoxHubPageState();
@@ -194,8 +216,9 @@ class _FilesState extends State<_Files> {
       }
       final uid=StudyBoxAuthService.currentUser!.id;
       final path='$uid/${DateTime.now().microsecondsSinceEpoch}_${f.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'),'_')}';
-      await StudyBoxBackend.client.storage.from('study-box-files').uploadBinary(path,bytes,fileOptions:FileOptions(contentType:f.mimeType));
-      await StudyBoxBackend.client.from('files').insert({'user_id':uid,'file_name':f.name,'object_path':path,'mime_type':f.mimeType,'size_bytes':size});
+      final mimeType = _mimeTypeForName(f.name);
+      await StudyBoxBackend.client.storage.from('study-box-files').uploadBinary(path,bytes,fileOptions:FileOptions(contentType:mimeType));
+      await StudyBoxBackend.client.from('files').insert({'user_id':uid,'file_name':f.name,'object_path':path,'mime_type':mimeType,'size_bytes':size});
       if(mounted)setState((){});
     }catch(e){
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('فشل رفع الملف: $e')));
@@ -393,8 +416,8 @@ class _FilesState extends State<_Files> {
       }
       final uid=StudyBoxAuthService.currentUser!.id;
       final path='$uid/${DateTime.now().microsecondsSinceEpoch}_${f.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'),'_')}';
-      await StudyBoxBackend.client.storage.from('study-box-files').uploadBinary(path,bytes,fileOptions:FileOptions(contentType:f.mimeType));
-      await StudyBoxBackend.client.from('files').insert({'user_id':uid,'file_name':f.name,'object_path':path,'mime_type':f.mimeType,'size_bytes':size});
+      await StudyBoxBackend.client.storage.from('study-box-files').uploadBinary(path,bytes,fileOptions:FileOptions(contentType:mimeType));
+      await StudyBoxBackend.client.from('files').insert({'user_id':uid,'file_name':f.name,'object_path':path,'mime_type':mimeType,'size_bytes':size});
       if(mounted)setState((){});
     }catch(e){
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('فشل رفع الملف: $e')));
