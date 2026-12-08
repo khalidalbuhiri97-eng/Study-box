@@ -31,7 +31,12 @@ jobs:
         run: flutter pub get
 
       - name: Build release APK
-        run: flutter build apk --release
+        run: >-
+          flutter build apk --release
+          --dart-define=BOX_FIREBASE_API_KEY="${{ secrets.BOX_FIREBASE_API_KEY }}"
+          --dart-define=BOX_FIREBASE_APP_ID="${{ secrets.BOX_FIREBASE_APP_ID }}"
+          --dart-define=BOX_FIREBASE_SENDER_ID="${{ secrets.BOX_FIREBASE_SENDER_ID }}"
+          --dart-define=BOX_FIREBASE_PROJECT_ID="${{ secrets.BOX_FIREBASE_PROJECT_ID }}"
 
       - name: Upload APK
         uses: actions/upload-artifact@v6
