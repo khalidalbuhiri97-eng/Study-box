@@ -219,6 +219,15 @@ class _ModulesPageState extends State<_ModulesPage> {
       );
       final maintenance = config['maintenance_mode'] == true;
       final announcement = config['announcement']?.toString().trim() ?? '';
+      const moduleKeys = ['tasks', 'calendar', 'exams', 'alerts', 'files'];
+      final visibleModules = _Module.values
+          .where((item) => BoxRemoteConfigService.isModuleEnabled(
+                config, moduleKeys[item.index],
+              ))
+          .toList();
+      final activeModule = visibleModules.contains(module)
+          ? module
+          : (visibleModules.isEmpty ? null : visibleModules.first);
       if (maintenance && !_isAdmin) {
         return Scaffold(
           body: Center(
@@ -244,15 +253,16 @@ class _ModulesPageState extends State<_ModulesPage> {
         appBar: AppBar(
           title: Text(title),
           actions: [
-            IconButton(
-              tooltip: BoxRemoteConfigService.moduleLabel(
-                config, 'chat', 'المحادثات',
+            if (BoxRemoteConfigService.isModuleEnabled(config, 'chat'))
+              IconButton(
+                tooltip: BoxRemoteConfigService.moduleLabel(
+                  config, 'chat', 'المحادثات',
+                ),
+                icon: const Icon(Icons.forum_outlined),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const BoxChatPage()),
+                ),
               ),
-              icon: const Icon(Icons.forum_outlined),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const BoxChatPage()),
-              ),
-            ),
             if (_isAdmin)
               IconButton(
                 tooltip: 'إعدادات النظام المباشرة',
@@ -303,38 +313,40 @@ class _ModulesPageState extends State<_ModulesPage> {
                 ),
               ),
             Expanded(
-              child: module == _Module.files
-                  ? const _Files()
-                  : _Records(module: module),
+              child: activeModule == null
+                  ? const Center(child: Text('لا توجد وحدات مفعّلة حالياً'))
+                  : activeModule == _Module.files
+                      ? const _Files()
+                      : _Records(module: activeModule),
             ),
           ],
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: module.index,
-          onDestinationSelected: (i) => setState(() => module = _Module.values[i]),
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.checklist),
-              label: BoxRemoteConfigService.moduleLabel(config, 'tasks', 'المهام'),
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.calendar_month),
-              label: BoxRemoteConfigService.moduleLabel(config, 'calendar', 'التقويم'),
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.quiz_outlined),
-              label: BoxRemoteConfigService.moduleLabel(config, 'exams', 'الاختبارات'),
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.notifications_outlined),
-              label: BoxRemoteConfigService.moduleLabel(config, 'alerts', 'التنبيهات'),
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.folder_outlined),
-              label: BoxRemoteConfigService.moduleLabel(config, 'files', 'الملفات'),
-            ),
-          ],
-        ),
+        bottomNavigationBar: visibleModules.isEmpty
+            ? null
+            : NavigationBar(
+                selectedIndex: activeModule == null
+                    ? 0
+                    : visibleModules.indexOf(activeModule),
+                onDestinationSelected: (i) =>
+                    setState(() => module = visibleModules[i]),
+                destinations: [
+                  for (final item in visibleModules)
+                    NavigationDestination(
+                      icon: Icon([
+                        Icons.checklist,
+                        Icons.calendar_month,
+                        Icons.quiz_outlined,
+                        Icons.notifications_outlined,
+                        Icons.folder_outlined,
+                      ][item.index]),
+                      label: BoxRemoteConfigService.moduleLabel(
+                        config,
+                        moduleKeys[item.index],
+                        const ['المهام', 'التقويم', 'الاختبارات', 'التنبيهات', 'الملفات'][item.index],
+                      ),
+                    ),
+                ],
+              ),
       );
     },
   );
