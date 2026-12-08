@@ -39,9 +39,22 @@ jobs:
         with:
           cache: true
 
-      # Flutter generates the Android Gradle wrapper on the first Android build.
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: temurin
+
+      # Use the repository's pinned Flutter bootstrap, matching the normal APK workflow.
+      - name: Install Flutter SDK
+        run: tools/ci/clone-flutter-sdk
+
+      - name: Resolve Flutter dependencies
+        run: flutter pub get
+
+      # Generate Android Gradle wrapper scripts and validate the Android project.
       - name: Prepare Android Gradle wrapper
-        run: shorebird flutter build apk --debug
+        run: flutter build apk --debug
 
       - name: Initialize Box in Shorebird
         run: |
