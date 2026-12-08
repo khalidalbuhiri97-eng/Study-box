@@ -63,14 +63,13 @@ class _BoxChatPageState extends State<BoxChatPage>{
   String label(Map<String,dynamic> r)=>r['title']?.toString().isNotEmpty==true?r['title'].toString():r['kind']=='direct'?'محادثة خاصة':'محادثة طلابية';
   @override Widget build(BuildContext context){
     final filtered=rows.where((r)=>label(r).toLowerCase().contains(search.text.trim().toLowerCase())).toList();
-    return Directionality(textDirection:TextDirection.rtl,child:Scaffold(
-      appBar:AppBar(title:const Text('القنوات والمجموعات'),actions:[IconButton(tooltip:'إنشاء محادثة أو قناة',onPressed:newConversation,icon:const Icon(Icons.add_comment_outlined))]),
-      body:Column(children:[
-        Padding(padding:const EdgeInsets.fromLTRB(14,6,14,12),child:TextField(controller:search,onChanged:(_)=>setState((){}),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'ابحث في القنوات والمجموعات',isDense:true))),
-        Expanded(child:loading?const Center(child:CircularProgressIndicator()):error!=null?Center(child:Text('تعذر تحميل المحادثات: '+error!)):filtered.isEmpty?Center(child:FilledButton.icon(onPressed:newConversation,icon:const Icon(Icons.add),label:const Text('إنشاء أول مجموعة أو قناة'))):RefreshIndicator(onRefresh:load,child:ListView.separated(itemCount:filtered.length,separatorBuilder:(_,__)=>const Divider(height:1),itemBuilder:(_,i){final r=filtered[i];final kind=r['kind'];return ListTile(leading:CircleAvatar(backgroundColor:Theme.of(context).colorScheme.primaryContainer,child:Icon(kind=='channel'?Icons.campaign_outlined:kind=='group'?Icons.groups_2_outlined:Icons.person_outline)),title:Text(label(r),style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text(kind=='channel'?'قناة إعلانات رسمية':kind=='group'?'مجموعة طلابية':'محادثة خاصة'),trailing:const Icon(Icons.chevron_left),onTap:()=>open(r));}))),
-      ]),
-      floatingActionButton:FloatingActionButton(onPressed:newConversation,child:const Icon(Icons.add)),
-    ));
+    return Directionality(textDirection:TextDirection.rtl,child:Column(children:[
+      Padding(padding:const EdgeInsets.fromLTRB(14,8,14,12),child:Row(children:[
+        Expanded(child:TextField(controller:search,onChanged:(_)=>setState((){}),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'ابحث في القنوات والمجموعات',isDense:true))),
+        const SizedBox(width:8),IconButton.filledTonal(tooltip:'إنشاء محادثة أو قناة',onPressed:newConversation,icon:const Icon(Icons.add_comment_outlined)),
+      ])),
+      Expanded(child:loading?const Center(child:CircularProgressIndicator()):error!=null?Center(child:Text('تعذر تحميل المحادثات: '+error!)):filtered.isEmpty?Center(child:FilledButton.icon(onPressed:newConversation,icon:const Icon(Icons.add),label:const Text('إنشاء أول مجموعة أو قناة'))):RefreshIndicator(onRefresh:load,child:ListView.separated(itemCount:filtered.length,separatorBuilder:(_,__)=>const Divider(height:1),itemBuilder:(_,i){final r=filtered[i];final kind=r['kind'];return ListTile(leading:CircleAvatar(backgroundColor:Theme.of(context).colorScheme.primaryContainer,child:Icon(kind=='channel'?Icons.campaign_outlined:kind=='group'?Icons.groups_2_outlined:Icons.person_outline)),title:Text(label(r),style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text(kind=='channel'?'قناة إعلانات رسمية':kind=='group'?'مجموعة طلابية':'محادثة خاصة'),trailing:const Icon(Icons.chevron_left),onTap:()=>open(r));}))),
+    ]));
   }
 }
 
