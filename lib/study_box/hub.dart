@@ -385,7 +385,7 @@ class _ModulesPageState extends State<_ModulesPage> {
   }
   Future<void> openAdmin()async{await Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const _BoxAdminPage()));loadIdentity();}
   Widget page()=>switch(tab){
-    _PortalTab.home=>_StudentDashboard(batchId:batchId,batchName:batchName,name:displayName??'',canManage:admin||representative),
+    _PortalTab.home=>_StudentDashboard(batchId:batchId,batchName:batchName,name:displayName??'',canManage:admin||representative,onLibrary:()=>setState(()=>tab=_PortalTab.files),onSchedule:()=>setState(()=>tab=_PortalTab.schedule),onChats:()=>setState(()=>tab=_PortalTab.chats)),
     _PortalTab.chats=>const BoxChatPage(),
     _PortalTab.schedule=>_BatchSchedulePage(batchId:batchId,batchName:batchName,canManage:admin||representative),
     _PortalTab.files=>_Files(batchId:batchId,batchName:batchName,canManage:admin||representative),
@@ -506,11 +506,11 @@ class _StudentDashboardState extends State<_StudentDashboard>{
         TextButton(onPressed:widget.canManage?addAnnouncement:null,child:const Text('إضافة قصة')),
       ]),
       SizedBox(height:104,child:ListView(scrollDirection:Axis.horizontal,children:[
-        _storyChip('إعلانات الدفعة',Icons.campaign_rounded,const Color(0xFF315C9B)),
-        _storyChip('الجداول',Icons.calendar_month_rounded,const Color(0xFF4D9A9A)),
-        _storyChip('الاختبارات',Icons.quiz_rounded,const Color(0xFFB68A36)),
-        _storyChip('المكتبة',Icons.local_library_rounded,const Color(0xFF7B69B0)),
-        _storyChip('المجموعات',Icons.groups_rounded,const Color(0xFF398B78)),
+        _storyChip('إعلانات الدفعة',Icons.campaign_rounded,const Color(0xFF315C9B),onTap:()=>ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('إعلانات الدفعة ظاهرة أسفل اللوحة')))),
+        _storyChip('الجداول',Icons.calendar_month_rounded,const Color(0xFF4D9A9A),onTap:widget.onSchedule),
+        _storyChip('الاختبارات',Icons.quiz_rounded,const Color(0xFFB68A36),onTap:widget.onSchedule),
+        _storyChip('المكتبة',Icons.local_library_rounded,const Color(0xFF7B69B0),onTap:widget.onLibrary),
+        _storyChip('المجموعات',Icons.groups_rounded,const Color(0xFF398B78),onTap:widget.onChats),
       ])),
       Container(padding:const EdgeInsets.all(20),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF244783),Color(0xFF4774B5)]),borderRadius:BorderRadius.circular(22)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text('أهلاً '+(widget.name.isEmpty?'بك':widget.name),style:const TextStyle(color:Colors.white,fontSize:21,fontWeight:FontWeight.w800)),
@@ -540,7 +540,7 @@ class _StudentDashboardState extends State<_StudentDashboard>{
     ]);
   }));
 }
-Widget _storyChip(String label,IconData icon,Color color)=>Padding(padding:const EdgeInsetsDirectional.only(end:12),child:SizedBox(width:70,child:Column(children:[Container(width:58,height:58,padding:const EdgeInsets.all(3),decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:color,width:2)),child:CircleAvatar(backgroundColor:color.withValues(alpha:.12),child:Icon(icon,color:color,size:25))),const SizedBox(height:5),Text(label,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:10,fontWeight:FontWeight.w600))])));
+Widget _storyChip(String label,IconData icon,Color color,{required VoidCallback onTap})=>Padding(padding:const EdgeInsetsDirectional.only(end:12),child:SizedBox(width:70,child:InkWell(borderRadius:BorderRadius.circular(40),onTap:onTap,child:Column(children:[Container(width:58,height:58,padding:const EdgeInsets.all(3),decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:color,width:2)),child:CircleAvatar(backgroundColor:color.withValues(alpha:.12),child:Icon(icon,color:color,size:25))),const SizedBox(height:5),Text(label,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:10,fontWeight:FontWeight.w600))]))));
 Widget _quickPortalCard(BuildContext context,String title,String subtitle,IconData icon,VoidCallback onTap)=>Card(elevation:0,child:InkWell(borderRadius:BorderRadius.circular(16),onTap:onTap,child:Padding(padding:const EdgeInsets.all(13),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(icon,color:Theme.of(context).colorScheme.primary,size:23),const SizedBox(height:9),Text(title,style:const TextStyle(fontWeight:FontWeight.w800)),Text(subtitle,maxLines:1,overflow:TextOverflow.ellipsis,style:Theme.of(context).textTheme.bodySmall)]))));
 Widget metric(BuildContext c,String label,String value,IconData icon)=>Card(elevation:0,child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(icon,color:Theme.of(c).colorScheme.primary),const SizedBox(height:8),Text(value,style:const TextStyle(fontSize:23,fontWeight:FontWeight.w800)),Text(label,style:Theme.of(c).textTheme.bodySmall)])));
 Widget _sectionTitle(BuildContext c,String title,IconData icon)=>Padding(padding:const EdgeInsets.only(bottom:9),child:Row(children:[Icon(icon,size:19,color:Theme.of(c).colorScheme.primary),const SizedBox(width:8),Text(title,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:16))]));
