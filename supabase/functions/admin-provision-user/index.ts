@@ -46,7 +46,7 @@ Deno.serve(async (req: Request) => {
   if (roleError) return json({ error: "Unable to verify administrator role" }, 500);
   if (!adminRole) return json({ error: "Administrator permission required" }, 403);
 
-  let body: { email?: string; password?: string; display_name?: string; role?: string };
+  let body: { email?: string; password?: string; display_name?: string; username?: string; role?: string };
   try {
     body = await req.json();
   } catch {
@@ -56,10 +56,14 @@ Deno.serve(async (req: Request) => {
   const email = body.email?.trim().toLowerCase();
   const password = body.password;
   const displayName = body.display_name?.trim() ?? "";
+  const username = body.username?.trim().toLowerCase() ?? "";
   const role = body.role ?? "user";
 
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return json({ error: "A valid email address is required" }, 400);
+  }
+  if (!/^@[a-z][a-z0-9_]{2,29}$/.test(username)) {
+    return json({ error: "Username must start with @ and contain 3-30 lowercase letters, numbers, or underscores" }, 400);
   }
   if (!password || password.length < 12) {
     return json({ error: "Password must contain at least 12 characters" }, 400);
@@ -72,7 +76,7 @@ Deno.serve(async (req: Request) => {
     email,
     password,
     email_confirm: false,
-    user_metadata: displayName ? { name: displayName } : {},
+    user_metadata: { username, ...(displayName ? { name: displayName } : {}) },
   });
 
   if (createError || !created.user) {
@@ -95,6 +99,7 @@ Deno.serve(async (req: Request) => {
   return json({
     user: { id: created.user.id, email: created.user.email },
     role,
+    username,
     email_confirmation_required: true,
   }, 201);
 });
