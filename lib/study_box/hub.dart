@@ -388,7 +388,7 @@ class _ModulesPageState extends State<_ModulesPage> {
     _PortalTab.chats=>const BoxChatPage(),
     _PortalTab.schedule=>_BatchSchedulePage(batchId:batchId,batchName:batchName,canManage:admin||representative),
     _PortalTab.files=>const _Files(),
-    _PortalTab.alerts=>const _StudentAlertsPage(),
+    _PortalTab.alerts=>_StudentAlertsPage(onRead:loadIdentity),
   };
   @override Widget build(BuildContext context){
     if(loading)return const Scaffold(body:Center(child:CircularProgressIndicator()));
@@ -589,14 +589,15 @@ class _BatchSchedulePageState extends State<_BatchSchedulePage>{
 }
 
 class _StudentAlertsPage extends StatefulWidget {
-  const _StudentAlertsPage();
+  const _StudentAlertsPage({required this.onRead});
+  final VoidCallback onRead;
   @override State<_StudentAlertsPage> createState()=>_StudentAlertsPageState();
 }
 class _StudentAlertsPageState extends State<_StudentAlertsPage>{
   Future<List<Map<String,dynamic>>>? future;
   @override void initState(){super.initState();future=load();}
   Future<List<Map<String,dynamic>>> load()async{final r=await StudyBoxBackend.client.from('alerts').select().eq('user_id',StudyBoxAuthService.currentUser!.id).order('created_at',ascending:false).limit(100);return (r as List).cast<Map<String,dynamic>>();}
-  Future<void> markRead(String id)async{await StudyBoxBackend.client.from('alerts').update({'read_at':DateTime.now().toUtc().toIso8601String()}).eq('id',id);if(mounted)setState(()=>future=load());}
+  Future<void> markRead(String id)async{await StudyBoxBackend.client.from('alerts').update({'read_at':DateTime.now().toUtc().toIso8601String()}).eq('id',id);if(mounted){setState(()=>future=load());widget.onRead();}}
   @override Widget build(BuildContext context)=>FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return Center(child:Text('تعذر تحميل التنبيهات: '+s.error.toString()));final rows=s.data??[];if(rows.isEmpty)return const Center(child:Text('لا توجد تنبيهات حالياً'));return RefreshIndicator(onRefresh:()async{setState(()=>future=load());await future;},child:ListView.separated(padding:const EdgeInsets.all(12),itemCount:rows.length,separatorBuilder:(_,__)=>const SizedBox(height:6),itemBuilder:(c,i){final r=rows[i];return Card(elevation:0,child:ListTile(leading:const Icon(Icons.notifications_active_outlined),title:Text(r['title'].toString(),style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text(r['body']?.toString()??''),trailing:Icon(r['read_at']==null?Icons.mark_email_unread_outlined:Icons.drafts_outlined),onTap:()=>markRead(r['id'].toString())));}));});
 }
 
