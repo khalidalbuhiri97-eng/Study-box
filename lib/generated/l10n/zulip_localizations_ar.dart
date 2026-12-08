@@ -14,7 +14,7 @@ class ZulipLocalizationsAr extends ZulipLocalizations {
   ZulipLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get aboutPageTitle => 'عن زوليب';
+  String get aboutPageTitle => 'حول Box';
 
   @override
   String get aboutPageAppVersion => 'نسخة التطبيق';
@@ -1430,7 +1430,7 @@ class ZulipLocalizationsAr extends ZulipLocalizations {
   String get scrollToBottomTooltip => 'Scroll to bottom';
 
   @override
-  String get zulipAppTitle => 'Zulip';
+  String get zulipAppTitle => 'Box';
 
   @override
   String get topicListEmptyPlaceholderHeader => 'There are no topics here yet.';
