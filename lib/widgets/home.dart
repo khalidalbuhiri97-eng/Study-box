@@ -424,8 +424,9 @@ class _MainMenu extends StatelessWidget {
         title: const Text('Study-box: الخدمات الشخصية'),
         subtitle: const Text('المهام والتقويم والاختبارات والتنبيهات والملفات'),
         onTap: () {
-          Navigator.pop(context);
-          Navigator.push(context, MaterialPageRoute<void>(
+          final navigator = Navigator.of(context);
+          navigator.pop();
+          navigator.push(MaterialPageRoute<void>(
             builder: (_) => const StudyBoxHubPage()));
         },
       ),
