@@ -32,10 +32,9 @@ jobs:
 
       - name: Use existing Box image from assets/images
         run: |
-          sudo apt-get update
-          sudo apt-get install -y imagemagick
+          test -f assets/images/1796740358221.jpg
           mkdir -p android/app/src/main/res/drawable-nodpi
-          magick assets/images/1796740358221.jpg -resize 432x432^ -gravity center -extent 432x432 android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.webp
+          cp assets/images/1796740358221.jpg android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.jpg
 
       - name: Build release APK
         run: >-
