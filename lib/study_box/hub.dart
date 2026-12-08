@@ -377,7 +377,7 @@ class _ModulesPageState extends State<_ModulesPage> {
       });
     }catch(_){if(mounted)setState(()=>loading=false);}
   }
-  String get title=>const ['الرئيسية','القنوات والمجموعات','الجداول والاختبارات','الملفات','التنبيهات'][tab.index];
+  String get title=>const ['الرئيسية','القنوات والمجموعات','الجداول والمواعيد','الملفات','التنبيهات'][tab.index];
   String get roleLabel=>!kDebugMode||previewRole=='auto'?(admin?'مدير':representative?'مندوب الدفعة':'عضو'):'معاينة: '+({'student':'طالب','representative':'مندوب الدفعة','admin':'مدير'}[previewRole]??'الدور الفعلي');
   void go(_PortalTab t){Navigator.maybePop(context);setState(()=>tab=t);}
   Future<void> openSettings()async{
@@ -416,7 +416,7 @@ class _ModulesPageState extends State<_ModulesPage> {
         Expanded(child:ListView(children:[
           drawerItem(Icons.dashboard_outlined,'الرئيسية',_PortalTab.home),
           drawerItem(Icons.forum_outlined,'القنوات والمجموعات',_PortalTab.chats),
-          drawerItem(Icons.calendar_month_outlined,'الجداول والاختبارات',_PortalTab.schedule),
+          drawerItem(Icons.calendar_month_outlined,'الجداول والمواعيد',_PortalTab.schedule),
           ListTile(leading:const Icon(Icons.task_alt),title:const Text('المهام'),onTap:(){Navigator.pop(context);Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const _Records(module:_Module.tasks)));}),
           drawerItem(Icons.folder_outlined,'المكتبة',_PortalTab.files),
           drawerItem(Icons.notifications_outlined,'التنبيهات',_PortalTab.alerts),
@@ -519,25 +519,25 @@ class _StudentDashboardState extends State<_StudentDashboard>{
         const SizedBox(height:16),const Text('تواصل وتنظيم ومشاركة المعرفة في مكان واحد',style:TextStyle(color:Colors.white)),
       ])),
       const SizedBox(height:14),
-      Row(children:[Expanded(child:metric(context,'المهام المفتوحة',(d['tasks']).toString(),Icons.task_alt)),const SizedBox(width:10),Expanded(child:metric(context,'الاختبارات القادمة',exams.length.toString(),Icons.quiz_outlined))]),
+      Row(children:[Expanded(child:metric(context,'مهامي',(d['tasks']).toString(),Icons.task_alt)),const SizedBox(width:10),Expanded(child:metric(context,'المواعيد القادمة',exams.length.toString(),Icons.quiz_outlined))]),
       const SizedBox(height:12),
       Row(children:[
-        Expanded(child:_quickPortalCard(context,'الجدول الدراسي','محاضرات اليوم',Icons.calendar_month_rounded,()=>{})),
+        Expanded(child:_quickPortalCard(context,'الجدول والمواعيد','مواعيد اليوم',Icons.calendar_month_rounded,()=>{})),
         const SizedBox(width:9),
         Expanded(child:_quickPortalCard(context,'المكتبة','محاضرات وملخصات وصور وملفات',Icons.local_library_rounded,()=>{})),
       ]),
       const SizedBox(height:9),
       Row(children:[
-        Expanded(child:_quickPortalCard(context,'مواعيد الاختبارات',exams.isEmpty?'لا توجد اختبارات':exams.length.toString()+' اختبارات',Icons.event_available_rounded,()=>{})),
+        Expanded(child:_quickPortalCard(context,'المواعيد القادمة',exams.isEmpty?'لا توجد اختبارات':exams.length.toString()+' اختبارات',Icons.event_available_rounded,()=>{})),
         const SizedBox(width:9),
         Expanded(child:_quickPortalCard(context,'إدارة المساحة',widget.canManage?'إدارة المحتوى':'معلومات المساحة',Icons.badge_outlined,()=>{})),
       ]),
       const SizedBox(height:20),Row(children:[Expanded(child:_sectionTitle(context,'إعلانات الدفعة',Icons.campaign_outlined)),if(widget.canManage&&widget.batchId!=null)IconButton(tooltip:'إضافة إعلان',onPressed:addAnnouncement,icon:const Icon(Icons.add_circle_outline))]),
       if(ann.isEmpty)emptyCard('لا توجد إعلانات جديدة حالياً') else ...ann.map((a)=>Card(elevation:0,child:ListTile(leading:Icon(a['is_urgent']==true?Icons.priority_high:Icons.campaign_outlined,color:a['is_urgent']==true?Colors.red:null),title:Text(a['title'].toString(),style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text(a['body']?.toString()??''),onTap:widget.canManage?()=>editAnnouncement(a):null))),
-      const SizedBox(height:16),_sectionTitle(context,'محاضرات اليوم',Icons.today_outlined),
+      const SizedBox(height:16),_sectionTitle(context,'مواعيد اليوم',Icons.today_outlined),
       if(schedule.isEmpty)emptyCard('لا يوجد جدول مسجل لهذا اليوم') else ...schedule.map((r)=>Card(elevation:0,child:ListTile(leading:const Icon(Icons.menu_book_outlined),title:Text(r['subject'].toString()),subtitle:Text(r['starts_at'].toString()+' - '+r['ends_at'].toString()+' • '+(r['room']?.toString()??''))))),
-      const SizedBox(height:16),_sectionTitle(context,'الاختبارات القادمة',Icons.event_available_outlined),
-      if(exams.isEmpty)emptyCard('لا توجد اختبارات مجدولة') else ...exams.map((e)=>Card(elevation:0,child:ListTile(leading:const Icon(Icons.quiz_outlined),title:Text(e['title'].toString()),subtitle:Text((e['subject']?.toString()??'')+' • '+DateTime.parse(e['starts_at'].toString()).toLocal().toString().substring(0,16))))),
+      const SizedBox(height:16),_sectionTitle(context,'المواعيد القادمة',Icons.event_available_outlined),
+      if(exams.isEmpty)emptyCard('لا توجد مواعيد مجدولة') else ...exams.map((e)=>Card(elevation:0,child:ListTile(leading:const Icon(Icons.quiz_outlined),title:Text(e['title'].toString()),subtitle:Text((e['subject']?.toString()??'')+' • '+DateTime.parse(e['starts_at'].toString()).toLocal().toString().substring(0,16))))),
     ]);
   }));
 }
@@ -643,7 +643,7 @@ class _BoxSettingsPageState extends State<_BoxSettingsPage>{
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('الإعدادات')),body:ListView(padding:const EdgeInsets.all(16),children:[
     _sectionTitle(context,'الملف الشخصي',Icons.person_outline),TextField(controller:name,decoration:const InputDecoration(labelText:'الاسم الظاهر')),
     const SizedBox(height:18),_sectionTitle(context,'التنبيهات',Icons.notifications_none),
-    for(final e in const {'announcements':'إعلانات الدفعة','messages':'الرسائل الجديدة','exams':'مواعيد الاختبارات','tasks':'المهام والتذكيرات'}.entries)SwitchListTile(contentPadding:EdgeInsets.zero,title:Text(e.value),value:prefs[e.key]!=false,onChanged:(v)=>setState(()=>prefs[e.key]=v)),
+    for(final e in const {'announcements':'إعلانات الدفعة','messages':'الرسائل الجديدة','exams':'المواعيد القادمة','tasks':'المهام والتذكيرات'}.entries)SwitchListTile(contentPadding:EdgeInsets.zero,title:Text(e.value),value:prefs[e.key]!=false,onChanged:(v)=>setState(()=>prefs[e.key]=v)),
     const SizedBox(height:12),_sectionTitle(context,'المظهر',Icons.palette_outlined),
     RadioListTile<ThemeMode>(value:ThemeMode.light,groupValue:mode,title:const Text('فاتح'),onChanged:(v)=>setState(()=>mode=v!)),
     RadioListTile<ThemeMode>(value:ThemeMode.dark,groupValue:mode,title:const Text('داكن'),onChanged:(v)=>setState(()=>mode=v!)),
