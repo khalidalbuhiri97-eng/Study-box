@@ -30,7 +30,8 @@ String _mimeTypeForName(String name) {
 }
 
 class StudyBoxHubPage extends StatelessWidget {
-  const StudyBoxHubPage({super.key});
+  const StudyBoxHubPage({super.key, required this.backendInitialization});
+  final Future<void> backendInitialization;
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<ThemeMode>(
     valueListenable: BoxThemeController.mode,
@@ -56,17 +57,49 @@ class StudyBoxHubPage extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6E9ED8), brightness: Brightness.dark),
         inputDecorationTheme: InputDecorationTheme(border: OutlineInputBorder(borderRadius: BorderRadius.circular(16))),
       ),
-      home: !StudyBoxBackend.isInitialized
-        ? const _BackendUnavailablePage()
-        : StreamBuilder<AuthState>(
+      home: FutureBuilder<void>(
+        future: backendInitialization,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const _StartingPage();
+          }
+          if (!StudyBoxBackend.isInitialized) {
+            return const _BackendUnavailablePage();
+          }
+          return StreamBuilder<AuthState>(
             stream: StudyBoxAuthService.authChanges,
             builder: (_, __) => StudyBoxAuthService.currentUser == null
               ? const _SignInPage()
               : const _ModulesPage(),
-          ),
+          );
+        },
+      ),
     ),
   );
 }
+class _StartingPage extends StatelessWidget {
+  const _StartingPage();
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(
+    backgroundColor: Color(0xFFF5F8FC),
+    body: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 34,
+            height: 34,
+            child: CircularProgressIndicator(strokeWidth: 3),
+          ),
+          SizedBox(height: 16),
+          Text('جارٍ تشغيل Box', style: TextStyle(fontWeight: FontWeight.w600)),
+        ],
+      ),
+    ),
+  );
+}
+
 class _BackendUnavailablePage extends StatelessWidget {
   const _BackendUnavailablePage();
 
@@ -176,10 +209,10 @@ class _SignInPageState extends State<_SignInPage> {
               const SizedBox(height: 12),
               Center(
                 child: Container(
-                  width: 112,
-                  height: 112,
+                  width: 76,
+                  height: 76,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
+                    borderRadius: BorderRadius.circular(22),
                     boxShadow: [
                       BoxShadow(
                         color: const Color(0xFF5756D8).withValues(alpha: 0.20),
@@ -192,7 +225,7 @@ class _SignInPageState extends State<_SignInPage> {
                   child: Image.asset('assets/app-icons/box-app-icon.webp'),
                 ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 14),
               const Text(
                 'Box',
                 textAlign: TextAlign.center,
@@ -206,7 +239,7 @@ class _SignInPageState extends State<_SignInPage> {
                   color: const Color(0xFF73768A),
                 ),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: 20),
               Card(
                 elevation: 0,
                 color: Colors.white,
@@ -215,7 +248,7 @@ class _SignInPageState extends State<_SignInPage> {
                   side: const BorderSide(color: Color(0xFFE9EAF2)),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(22),
+                  padding: const EdgeInsets.all(18),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
