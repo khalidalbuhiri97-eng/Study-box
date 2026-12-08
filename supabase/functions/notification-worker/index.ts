@@ -130,6 +130,7 @@ Deno.serve(async (req: Request) => {
       .from("device_tokens")
       .select("id,token")
       .eq("user_id", alert.user_id)
+      .eq("platform", "android")
       .is("revoked_at", null);
 
     if (tokenError || !tokens?.length) {
