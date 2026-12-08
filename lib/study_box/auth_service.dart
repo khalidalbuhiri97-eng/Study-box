@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'backend.dart';
+import 'push_registration.dart';
 
 /// Supabase authentication helpers for Study-box accounts.
 ///
@@ -42,7 +43,10 @@ abstract final class StudyBoxAuthService {
     );
   }
 
-  static Future<void> signOut() => _client.auth.signOut();
+  static Future<void> signOut() async {
+    await StudyBoxPushRegistration.revokeCurrentDevice();
+    await _client.auth.signOut();
+  }
 
   static Future<void> provisionAccount({
     required String email,
