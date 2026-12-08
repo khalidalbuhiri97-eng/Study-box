@@ -352,7 +352,9 @@ class _ModulesPageState extends State<_ModulesPage> {
   int unread=0;
   Map<String,dynamic> prefs={};
   String previewRole='auto';
-  @override void initState(){super.initState();loadIdentity();}
+  RealtimeChannel? alertsChannel;
+  @override void initState(){super.initState();loadIdentity();final uid=StudyBoxAuthService.currentUser!.id;alertsChannel=StudyBoxBackend.client.channel('box-alerts-'+uid).onPostgresChanges(event:PostgresChangeEvent.all,schema:'public',table:'alerts',filter:PostgresChangeFilter(type:PostgresChangeFilterType.eq,column:'user_id',value:uid),callback:(_)=>loadIdentity()).subscribe();}
+  @override void dispose(){alertsChannel?.unsubscribe();super.dispose();}
   Future<void> loadIdentity()async{
     try{
       final db=StudyBoxBackend.client,uid=StudyBoxAuthService.currentUser!.id;
