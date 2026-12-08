@@ -345,259 +345,258 @@ class _SignInPageState extends State<_SignInPage> {
   );
 }
 enum _Module { tasks, calendar, exams, alerts, files }
+enum _PortalTab { home, chats, schedule, files, alerts }
+
+class BoxThemeController {
+  static final ValueNotifier<ThemeMode> mode = ValueNotifier(ThemeMode.light);
+}
+
 class _ModulesPage extends StatefulWidget {
   const _ModulesPage();
   @override State<_ModulesPage> createState()=>_ModulesPageState();
 }
 class _ModulesPageState extends State<_ModulesPage> {
-  _Module module=_Module.tasks;
-  bool _isAdmin=false;
-  @override void initState(){super.initState();_checkAdmin();}
-  Future<void> _checkAdmin() async {
-    try {
-      final id=StudyBoxAuthService.currentUser!.id;
-      final rows=await StudyBoxBackend.client.from('user_roles').select('role').eq('user_id',id);
-      if(mounted)setState(()=>_isAdmin=(rows as List).any((r)=>r['role']=='admin'));
-    } catch (_) {}
+  _PortalTab tab=_PortalTab.home;
+  bool admin=false,representative=false,loading=true;
+  String? batchId,batchName,displayName,username;
+  int unread=0;
+  Map<String,dynamic> prefs={};
+  String previewRole='auto';
+  @override void initState(){super.initState();loadIdentity();}
+  Future<void> loadIdentity()async{
+    try{
+      final db=StudyBoxBackend.client,uid=StudyBoxAuthService.currentUser!.id;
+      final p=await db.from('profiles').select().eq('user_id',uid).maybeSingle();
+      final roles=await db.from('user_roles').select('role').eq('user_id',uid);
+      final members=await db.from('student_batch_members').select('batch_id,member_role,student_batches(id,name)').eq('user_id',uid).limit(1);
+      final alerts=await db.from('alerts').select('id').eq('user_id',uid).eq('status','pending');
+      final m=(members as List).isEmpty?null:(members as List).first;
+      final b=m==null?null:m['student_batches'];
+      if(!mounted)return;
+      setState((){
+        displayName=p?['display_name']?.toString();username=p?['username']?.toString();
+        prefs=Map<String,dynamic>.from(p?['notification_preferences'] as Map? ?? {});
+        admin=(roles as List).any((r)=>r['role']=='admin');
+        representative=m?['member_role']=='representative';
+        batchId=m?['batch_id']?.toString();batchName=b?['name']?.toString();
+        unread=(alerts as List).length;loading=false;
+        final tm=p?['theme_mode']?.toString()??'light';
+        BoxThemeController.mode.value=tm=='dark'?ThemeMode.dark:tm=='system'?ThemeMode.system:ThemeMode.light;
+      });
+    }catch(_){if(mounted)setState(()=>loading=false);}
   }
-  Future<void> _createAccount() async {
-    final email=TextEditingController(), password=TextEditingController(), display=TextEditingController(), username=TextEditingController();
-    String role='user';
-    final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(c,update)=>AlertDialog(
-      title:const Text('إنشاء حساب بواسطة المدير'),
-      content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
-        TextField(controller:display,decoration:const InputDecoration(labelText:'الاسم')),
-        TextField(controller:username,autocorrect:false,decoration:const InputDecoration(labelText:'اسم المستخدم',hintText:'@username')),
-        TextField(controller:email,keyboardType:TextInputType.emailAddress,decoration:const InputDecoration(labelText:'البريد الإلكتروني')),
-        TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'كلمة مرور (12 حرفاً على الأقل)')),
-        DropdownButtonFormField<String>(value:role,decoration:const InputDecoration(labelText:'الصلاحية'),
-          items:const [DropdownMenuItem(value:'user',child:Text('مستخدم')),DropdownMenuItem(value:'admin',child:Text('مدير'))],
-          onChanged:(v)=>update(()=>role=v??'user')),
-      ])),
-      actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('إلغاء')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('إنشاء'))],
-    )));
-    if(ok==true){
-      try{
-        await StudyBoxAuthService.provisionAccount(email:email.text,password:password.text,displayName:display.text,username:username.text,role:role);
-        if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('تم إرسال طلب إنشاء الحساب')));
-      }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر إنشاء الحساب: $e')));}
-    }
-    email.dispose();password.dispose();display.dispose();username.dispose();
+  String get title=>const ['الرئيسية','القنوات والمجموعات','الجداول والاختبارات','الملفات','التنبيهات'][tab.index];
+  void go(_PortalTab t){Navigator.maybePop(context);setState(()=>tab=t);}
+  Future<void> openSettings()async{
+    await Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>_BoxSettingsPage(name:displayName??'',prefs:prefs,onSaved:(n,p,m){setState((){displayName=n;prefs=p;});BoxThemeController.mode.value=m;})));
+    loadIdentity();
   }
-  String get title=>const ['المهام','التقويم والمواعيد','الاختبارات','التنبيهات','الملفات'][module.index];
-  Future<void> _editRemoteConfig(Map<String, dynamic> current) async {
-    final announcement = TextEditingController(
-      text: current['announcement']?.toString() ?? '',
-    );
-    var maintenance = current['maintenance_mode'] == true;
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, updateDialog) => AlertDialog(
-          title: const Text('إعدادات النظام المباشرة'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('وضع الصيانة'),
-                  subtitle: const Text('إيقاف دخول المستخدمين مؤقتاً مع إبقاء المدير قادراً على الإدارة'),
-                  value: maintenance,
-                  onChanged: (value) => updateDialog(() => maintenance = value),
-                ),
-                TextField(
-                  controller: announcement,
-                  maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'إعلان يظهر لجميع المستخدمين',
-                    hintText: 'اتركه فارغاً لإخفاء الإعلان',
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('إلغاء'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('حفظ ونشر فوراً'),
-            ),
-          ],
-        ),
+  Future<void> openAdmin()async{await Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const _BoxAdminPage()));loadIdentity();}
+  Widget page()=>switch(tab){
+    _PortalTab.home=>_StudentDashboard(batchId:batchId,batchName:batchName,name:displayName??''),
+    _PortalTab.chats=>const BoxChatPage(),
+    _PortalTab.schedule=>_BatchSchedulePage(batchId:batchId,batchName:batchName,canManage:admin||representative),
+    _PortalTab.files=>const _Files(),
+    _PortalTab.alerts=>const _StudentAlertsPage(),
+  };
+  @override Widget build(BuildContext context){
+    if(loading)return const Scaffold(body:Center(child:CircularProgressIndicator()));
+    return Directionality(textDirection:TextDirection.rtl,child:Scaffold(
+      appBar:AppBar(
+        leading:Builder(builder:(c)=>IconButton(tooltip:'القائمة',icon:const Icon(Icons.menu_rounded),onPressed:()=>Scaffold.of(c).openDrawer())),
+        title:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(title,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:17)),
+          Text(batchName??'منصتك الدراسية',style:TextStyle(fontSize:11,color:Theme.of(context).colorScheme.onSurfaceVariant)),
+        ]),
+        actions:[
+          IconButton(tooltip:'التنبيهات',onPressed:()=>go(_PortalTab.alerts),icon:Badge(isLabelVisible:unread>0,label:Text(unread>99?'99+':unread.toString()),child:const Icon(Icons.notifications_none_rounded))),
+          IconButton(tooltip:'الإعدادات',onPressed:openSettings,icon:const Icon(Icons.settings_outlined)),
+        ],
       ),
-    );
-    if (saved == true) {
-      final next = <String, dynamic>{
-        ...current,
-        'maintenance_mode': maintenance,
-        'announcement': announcement.text.trim(),
-      };
-      try {
-        await StudyBoxBackend.client.from('box_system_config').update({
-          'config_value': next,
-          'updated_at': DateTime.now().toUtc().toIso8601String(),
-          'updated_by': StudyBoxAuthService.currentUser!.id,
-        }).eq('config_key', 'app');
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('تم نشر إعدادات Box لجميع الأجهزة')),
-          );
-        }
-      } catch (error) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('تعذر نشر الإعدادات: $error')),
-          );
-        }
-      }
-    }
-    announcement.dispose();
+      drawer:Drawer(child:SafeArea(child:Column(children:[
+        Container(width:double.infinity,padding:const EdgeInsets.all(20),decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFF315C9B),Color(0xFF6F91C2)])),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          const CircleAvatar(radius:27,backgroundColor:Colors.white24,child:Icon(Icons.school_rounded,color:Colors.white,size:28)),
+          const SizedBox(height:10),Text(displayName?.isNotEmpty==true?displayName!:'مرحباً بك في Box',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w800,fontSize:17)),
+          Text(username??StudyBoxAuthService.currentUser?.email??'',style:const TextStyle(color:Colors.white70,fontSize:12)),
+          const SizedBox(height:8),Text(admin?'مدير':representative?'مندوب الدفعة':'طالب',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w700)),
+        ])),
+        Expanded(child:ListView(children:[
+          drawerItem(Icons.dashboard_outlined,'لوحة الدفعة',_PortalTab.home),
+          drawerItem(Icons.forum_outlined,'القنوات والمجموعات',_PortalTab.chats),
+          drawerItem(Icons.calendar_month_outlined,'الجداول والاختبارات',_PortalTab.schedule),
+          ListTile(leading:const Icon(Icons.task_alt),title:const Text('المهام'),onTap:(){Navigator.pop(context);Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const _Records(module:_Module.tasks)));}),
+          drawerItem(Icons.folder_outlined,'الملفات',_PortalTab.files),
+          drawerItem(Icons.notifications_outlined,'التنبيهات',_PortalTab.alerts),
+          const Divider(),
+          ListTile(leading:const Icon(Icons.settings_outlined),title:const Text('الإعدادات'),onTap:(){Navigator.pop(context);openSettings();}),
+          if(admin)ListTile(leading:const Icon(Icons.admin_panel_settings_outlined),title:const Text('لوحة المدير'),onTap:(){Navigator.pop(context);openAdmin();}),
+          if(kDebugMode)...[
+            const Divider(),
+            const ListTile(title:Text('معاينة الأدوار — وضع التطوير فقط'),dense:true),
+            Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:DropdownButtonFormField<String>(value:previewRole,decoration:const InputDecoration(labelText:'الدور المعروض'),items:const[
+              DropdownMenuItem(value:'auto',child:Text('الدور الفعلي')),
+              DropdownMenuItem(value:'student',child:Text('طالب')),
+              DropdownMenuItem(value:'representative',child:Text('مندوب')),
+              DropdownMenuItem(value:'admin',child:Text('مدير')),
+            ],onChanged:(v)=>setState(()=>previewRole=v??'auto'))),
+            const Padding(padding:EdgeInsets.all(16),child:Text('معاينة شكل الواجهة فقط؛ لا تمنح صلاحيات فعلية.',style:TextStyle(fontSize:11,color:Colors.orange))),
+          ],
+        ])),
+        const Divider(height:1),
+        ListTile(leading:const Icon(Icons.logout),title:const Text('تسجيل الخروج'),onTap:()async{Navigator.pop(context);await StudyBoxAuthService.signOut();}),
+      ]))),
+      body:page(),
+      bottomNavigationBar:NavigationBar(selectedIndex:tab.index,onDestinationSelected:(i)=>setState(()=>tab=_PortalTab.values[i]),destinations:const[
+        NavigationDestination(icon:Icon(Icons.home_outlined),selectedIcon:Icon(Icons.home),label:'الرئيسية'),
+        NavigationDestination(icon:Icon(Icons.forum_outlined),selectedIcon:Icon(Icons.forum),label:'المحادثات'),
+        NavigationDestination(icon:Icon(Icons.calendar_month_outlined),selectedIcon:Icon(Icons.calendar_month),label:'الجداول'),
+        NavigationDestination(icon:Icon(Icons.folder_outlined),selectedIcon:Icon(Icons.folder),label:'الملفات'),
+        NavigationDestination(icon:Icon(Icons.notifications_outlined),selectedIcon:Icon(Icons.notifications),label:'التنبيهات'),
+      ]),
+    ));
   }
+  Widget drawerItem(IconData icon,String label,_PortalTab dest)=>ListTile(leading:Icon(icon),title:Text(label),selected:tab==dest,onTap:()=>go(dest));
+}
 
-  @override
-  Widget build(BuildContext context) => StreamBuilder<List<Map<String, dynamic>>>(
-    stream: BoxRemoteConfigService.watchAppConfig(),
-    builder: (context, snapshot) {
-      final config = BoxRemoteConfigService.decodeAppConfig(
-        snapshot.data ?? const [],
-      );
-      final maintenance = config['maintenance_mode'] == true;
-      final announcement = config['announcement']?.toString().trim() ?? '';
-      const moduleKeys = ['tasks', 'calendar', 'exams', 'alerts', 'files'];
-      final visibleModules = _Module.values
-          .where((item) => BoxRemoteConfigService.isModuleEnabled(
-                config, moduleKeys[item.index],
-              ))
-          .toList();
-      final activeModule = visibleModules.contains(module)
-          ? module
-          : (visibleModules.isEmpty ? null : visibleModules.first);
-      if (maintenance && !_isAdmin) {
-        return Scaffold(
-          body: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.construction_outlined, size: 56),
-                  const SizedBox(height: 16),
-                  Text(
-                    config['maintenance_message']?.toString() ??
-                        'نعمل على تحسين Box. يرجى المحاولة بعد قليل.',
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      }
-      return Scaffold(
-        appBar: AppBar(
-          title: Text(title),
-          actions: [
-            if (BoxRemoteConfigService.isModuleEnabled(config, 'chat'))
-              IconButton(
-                tooltip: BoxRemoteConfigService.moduleLabel(
-                  config, 'chat', 'المحادثات',
-                ),
-                icon: const Icon(Icons.forum_outlined),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const BoxChatPage()),
-                ),
-              ),
-            if (_isAdmin)
-              IconButton(
-                tooltip: 'إعدادات النظام المباشرة',
-                icon: const Icon(Icons.tune),
-                onPressed: () => _editRemoteConfig(config),
-              ),
-            if (_isAdmin)
-              IconButton(
-                tooltip: 'إدارة الحسابات',
-                icon: const Icon(Icons.admin_panel_settings_outlined),
-                onPressed: _createAccount,
-              ),
-            IconButton(
-              tooltip: 'تسجيل الخروج',
-              icon: const Icon(Icons.logout),
-              onPressed: () async {
-                await StudyBoxAuthService.signOut();
-              },
-            ),
-          ],
-        ),
-        body: Column(
-          children: [
-            if (maintenance)
-              MaterialBanner(
-                content: const Text('وضع الصيانة مفعّل — يظهر التطبيق للمدير فقط'),
-                actions: [
-                  TextButton(
-                    onPressed: () => _editRemoteConfig(config),
-                    child: const Text('الإعدادات'),
-                  ),
-                ],
-              ),
-            if (announcement.isNotEmpty)
-              Material(
-                color: Theme.of(context).colorScheme.secondaryContainer,
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Text(
-                      announcement,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSecondaryContainer,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            Expanded(
-              child: activeModule == null
-                  ? const Center(child: Text('لا توجد وحدات مفعّلة حالياً'))
-                  : activeModule == _Module.files
-                      ? const _Files()
-                      : _Records(module: activeModule),
-            ),
-          ],
-        ),
-        bottomNavigationBar: visibleModules.isEmpty
-            ? null
-            : NavigationBar(
-                selectedIndex: activeModule == null
-                    ? 0
-                    : visibleModules.indexOf(activeModule),
-                onDestinationSelected: (i) =>
-                    setState(() => module = visibleModules[i]),
-                destinations: [
-                  for (final item in visibleModules)
-                    NavigationDestination(
-                      icon: Icon([
-                        Icons.checklist,
-                        Icons.calendar_month,
-                        Icons.quiz_outlined,
-                        Icons.notifications_outlined,
-                        Icons.folder_outlined,
-                      ][item.index]),
-                      label: BoxRemoteConfigService.moduleLabel(
-                        config,
-                        moduleKeys[item.index],
-                        const ['المهام', 'التقويم', 'الاختبارات', 'التنبيهات', 'الملفات'][item.index],
-                      ),
-                    ),
-                ],
-              ),
-      );
-    },
-  );
+class _StudentDashboard extends StatefulWidget {
+  const _StudentDashboard({required this.batchId,required this.batchName,required this.name});
+  final String? batchId,batchName,name;
+  @override State<_StudentDashboard> createState()=>_StudentDashboardState();
+}
+class _StudentDashboardState extends State<_StudentDashboard>{
+  Future<Map<String,dynamic>>? future;
+  @override void initState(){super.initState();future=load();}
+  Future<Map<String,dynamic>> load()async{
+    final db=StudyBoxBackend.client,uid=StudyBoxAuthService.currentUser!.id;
+    final tasks=await db.from('tasks').select('id').eq('user_id',uid).neq('status','done');
+    List<Map<String,dynamic>> exams=[],announcements=[],schedule=[];
+    if(widget.batchId!=null){
+      exams=(await db.from('batch_exams').select().eq('batch_id',widget.batchId!).gte('starts_at',DateTime.now().toUtc().toIso8601String()).order('starts_at').limit(4)).cast<Map<String,dynamic>>();
+      announcements=(await db.from('batch_announcements').select().eq('batch_id',widget.batchId!).order('created_at',ascending:false).limit(4)).cast<Map<String,dynamic>>();
+      schedule=(await db.from('batch_schedule_items').select().eq('batch_id',widget.batchId!).eq('weekday',DateTime.now().weekday).order('starts_at').limit(4)).cast<Map<String,dynamic>>();
+    }else{
+      exams=(await db.from('exams').select().eq('user_id',uid).gte('starts_at',DateTime.now().toUtc().toIso8601String()).order('starts_at').limit(4)).cast<Map<String,dynamic>>();
+    }
+    return {'tasks':(tasks as List).length,'exams':exams,'announcements':announcements,'schedule':schedule};
+  }
+  @override Widget build(BuildContext context)=>RefreshIndicator(onRefresh:()async{setState(()=>future=load());await future;},child:FutureBuilder<Map<String,dynamic>>(future:future,builder:(c,s){
+    if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
+    if(s.hasError)return ListView(children:[Padding(padding:const EdgeInsets.all(20),child:Text('تعذر تحميل لوحة الدفعة: '+s.error.toString()))]);
+    final d=s.data!,exams=d['exams'] as List<Map<String,dynamic>>,ann=d['announcements'] as List<Map<String,dynamic>>,schedule=d['schedule'] as List<Map<String,dynamic>>;
+    return ListView(padding:const EdgeInsets.all(16),children:[
+      Container(padding:const EdgeInsets.all(20),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF315C9B),Color(0xFF6F91C2)]),borderRadius:BorderRadius.circular(24)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text('أهلاً '+(widget.name.isEmpty?'بك':widget.name),style:const TextStyle(color:Colors.white,fontSize:21,fontWeight:FontWeight.w800)),
+        const SizedBox(height:5),Text(widget.batchName??'مساحتك الدراسية في Box',style:const TextStyle(color:Colors.white70)),
+        const SizedBox(height:16),const Text('كل ما تحتاجه لدراستك في مكان واحد',style:TextStyle(color:Colors.white)),
+      ])),
+      const SizedBox(height:14),
+      Row(children:[Expanded(child:metric(context,'المهام المفتوحة',(d['tasks']).toString(),Icons.task_alt)),const SizedBox(width:10),Expanded(child:metric(context,'الاختبارات القادمة',exams.length.toString(),Icons.quiz_outlined))]),
+      const SizedBox(height:20),_sectionTitle(context,'إعلانات الدفعة',Icons.campaign_outlined),
+      if(ann.isEmpty)emptyCard('لا توجد إعلانات جديدة حالياً') else ...ann.map((a)=>Card(elevation:0,child:ListTile(leading:Icon(a['is_urgent']==true?Icons.priority_high:Icons.campaign_outlined,color:a['is_urgent']==true?Colors.red:null),title:Text(a['title'].toString(),style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text(a['body']?.toString()??'')))),
+      const SizedBox(height:16),_sectionTitle(context,'محاضرات اليوم',Icons.today_outlined),
+      if(schedule.isEmpty)emptyCard('لا يوجد جدول مسجل لهذا اليوم') else ...schedule.map((r)=>Card(elevation:0,child:ListTile(leading:const Icon(Icons.menu_book_outlined),title:Text(r['subject'].toString()),subtitle:Text(r['starts_at'].toString()+' - '+r['ends_at'].toString()+' • '+(r['room']?.toString()??''))))),
+      const SizedBox(height:16),_sectionTitle(context,'الاختبارات القادمة',Icons.event_available_outlined),
+      if(exams.isEmpty)emptyCard('لا توجد اختبارات مجدولة') else ...exams.map((e)=>Card(elevation:0,child:ListTile(leading:const Icon(Icons.quiz_outlined),title:Text(e['title'].toString()),subtitle:Text((e['subject']?.toString()??'')+' • '+DateTime.parse(e['starts_at'].toString()).toLocal().toString().substring(0,16))))),
+    ]);
+  }));
+}
+Widget metric(BuildContext c,String label,String value,IconData icon)=>Card(elevation:0,child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(icon,color:Theme.of(c).colorScheme.primary),const SizedBox(height:8),Text(value,style:const TextStyle(fontSize:23,fontWeight:FontWeight.w800)),Text(label,style:Theme.of(c).textTheme.bodySmall)])));
+Widget _sectionTitle(BuildContext c,String title,IconData icon)=>Padding(padding:const EdgeInsets.only(bottom:9),child:Row(children:[Icon(icon,size:19,color:Theme.of(c).colorScheme.primary),const SizedBox(width:8),Text(title,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:16))]));
+Widget emptyCard(String text)=>Card(elevation:0,child:Padding(padding:const EdgeInsets.all(15),child:Text(text,style:const TextStyle(color:Color(0xFF777F8C)))));
+
+class _BatchSchedulePage extends StatefulWidget {
+  const _BatchSchedulePage({required this.batchId,required this.batchName,required this.canManage});
+  final String? batchId,batchName;final bool canManage;
+  @override State<_BatchSchedulePage> createState()=>_BatchSchedulePageState();
+}
+class _BatchSchedulePageState extends State<_BatchSchedulePage>{
+  int selected=0;Future<List<Map<String,dynamic>>>? future;
+  @override void initState(){super.initState();future=load();}
+  Future<List<Map<String,dynamic>>> load()async{if(widget.batchId==null)return [];final table=selected==0?'batch_schedule_items':'batch_exams';final r=await StudyBoxBackend.client.from(table).select().eq('batch_id',widget.batchId!).order(selected==0?'weekday':'starts_at');return (r as List).cast<Map<String,dynamic>>();}
+  void refresh()=>setState(()=>future=load());
+  Future<void> addSchedule()async{
+    final subject=TextEditingController(),room=TextEditingController(),teacher=TextEditingController();int day=DateTime.now().weekday;TimeOfDay from=const TimeOfDay(hour:8,minute:0),to=const TimeOfDay(hour:9,minute:0);
+    final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(c,u)=>AlertDialog(title:const Text('إضافة محاضرة'),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
+      TextField(controller:subject,decoration:const InputDecoration(labelText:'المادة')),
+      DropdownButtonFormField<int>(value:day,decoration:const InputDecoration(labelText:'اليوم'),items:const [DropdownMenuItem(value:1,child:Text('الإثنين')),DropdownMenuItem(value:2,child:Text('الثلاثاء')),DropdownMenuItem(value:3,child:Text('الأربعاء')),DropdownMenuItem(value:4,child:Text('الخميس')),DropdownMenuItem(value:5,child:Text('الجمعة')),DropdownMenuItem(value:6,child:Text('السبت')),DropdownMenuItem(value:7,child:Text('الأحد'))],onChanged:(v)=>u(()=>day=v??1)),
+      TextField(controller:teacher,decoration:const InputDecoration(labelText:'المحاضر')),TextField(controller:room,decoration:const InputDecoration(labelText:'القاعة')),
+      ListTile(title:const Text('من'),subtitle:Text(from.format(c)),onTap:()async{final t=await showTimePicker(context:c,initialTime:from);if(t!=null)u(()=>from=t);}),
+      ListTile(title:const Text('إلى'),subtitle:Text(to.format(c)),onTap:()async{final t=await showTimePicker(context:c,initialTime:to);if(t!=null)u(()=>to=t);}),
+    ])),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('إلغاء')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('حفظ'))])));
+    if(ok==true&&subject.text.trim().isNotEmpty){try{await StudyBoxBackend.client.from('batch_schedule_items').insert({'batch_id':widget.batchId,'weekday':day,'starts_at':from.hour.toString().padLeft(2,'0')+':'+from.minute.toString().padLeft(2,'0')+':00','ends_at':to.hour.toString().padLeft(2,'0')+':'+to.minute.toString().padLeft(2,'0')+':00','subject':subject.text.trim(),'instructor':teacher.text.trim(),'room':room.text.trim()});refresh();}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر حفظ الجدول: '+e.toString())));}}
+    subject.dispose();room.dispose();teacher.dispose();
+  }
+  Future<void> addExam()async{
+    final title=TextEditingController(),subject=TextEditingController(),place=TextEditingController();DateTime date=DateTime.now().add(const Duration(days:7));
+    final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(c,u)=>AlertDialog(title:const Text('إضافة اختبار'),content:Column(mainAxisSize:MainAxisSize.min,children:[
+      TextField(controller:title,decoration:const InputDecoration(labelText:'عنوان الاختبار')),TextField(controller:subject,decoration:const InputDecoration(labelText:'المادة')),TextField(controller:place,decoration:const InputDecoration(labelText:'المكان')),
+      ListTile(title:const Text('موعد الاختبار'),subtitle:Text(date.toLocal().toString().substring(0,16)),onTap:()async{final day=await showDatePicker(context:c,initialDate:date,firstDate:DateTime.now(),lastDate:DateTime(2100));if(day!=null){final t=await showTimePicker(context:c,initialTime:TimeOfDay.fromDateTime(date));if(t!=null)u(()=>date=DateTime(day.year,day.month,day.day,t.hour,t.minute));}}),
+    ]),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('إلغاء')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('حفظ'))])));
+    if(ok==true&&title.text.trim().isNotEmpty){try{await StudyBoxBackend.client.from('batch_exams').insert({'batch_id':widget.batchId,'title':title.text.trim(),'subject':subject.text.trim(),'location':place.text.trim(),'starts_at':date.toUtc().toIso8601String()});refresh();}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر حفظ الاختبار: '+e.toString())));}}
+    title.dispose();subject.dispose();place.dispose();
+  }
+  Future<void> remove(String table,String id)async{try{await StudyBoxBackend.client.from(table).delete().eq('id',id);refresh();}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر الحذف: '+e.toString())));}}
+  @override Widget build(BuildContext context)=>Column(children:[
+    if(widget.batchName!=null)Padding(padding:const EdgeInsets.all(12),child:Text(widget.batchName!,style:const TextStyle(fontWeight:FontWeight.w700))),
+    Padding(padding:const EdgeInsets.all(12),child:SegmentedButton<int>(segments:const [ButtonSegment(value:0,label:Text('الجدول الأسبوعي')),ButtonSegment(value:1,label:Text('الاختبارات'))],selected:{selected},onSelectionChanged:(v){setState(()=>selected=v.first);refresh();})),
+    Expanded(child:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){
+      if(widget.batchId==null)return const Center(child:Text('لم يتم ربط حسابك بدفعة بعد.'));
+      if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
+      if(s.hasError)return Center(child:Text('تعذر تحميل البيانات: '+s.error.toString()));
+      final rows=s.data??[];if(rows.isEmpty)return Center(child:Text(selected==0?'لم تتم إضافة جدول أسبوعي بعد':'لا توجد اختبارات قادمة'));
+      return RefreshIndicator(onRefresh:()async{refresh();await future;},child:ListView.builder(padding:const EdgeInsets.all(12),itemCount:rows.length,itemBuilder:(c,i){final r=rows[i],isSchedule=selected==0;final sub=isSchedule?r['subject'].toString():r['title'].toString();final detail=isSchedule?('اليوم '+r['weekday'].toString()+' • '+r['starts_at'].toString()+' - '+r['ends_at'].toString()):DateTime.parse(r['starts_at'].toString()).toLocal().toString();return Card(elevation:0,child:ListTile(leading:CircleAvatar(child:Icon(isSchedule?Icons.menu_book_outlined:Icons.quiz_outlined)),title:Text(sub,style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text(detail),trailing:widget.canManage?IconButton(icon:const Icon(Icons.delete_outline),onPressed:()=>remove(isSchedule?'batch_schedule_items':'batch_exams',r['id'].toString())):null));}));})),
+    if(widget.canManage&&widget.batchId!=null)Padding(padding:const EdgeInsets.all(12),child:FilledButton.icon(onPressed:selected==0?addSchedule:addExam,icon:const Icon(Icons.add),label:Text(selected==0?'إضافة محاضرة':'إضافة اختبار'))),
+  ]);
+}
+
+class _StudentAlertsPage extends StatefulWidget {
+  const _StudentAlertsPage();
+  @override State<_StudentAlertsPage> createState()=>_StudentAlertsPageState();
+}
+class _StudentAlertsPageState extends State<_StudentAlertsPage>{
+  Future<List<Map<String,dynamic>>>? future;
+  @override void initState(){super.initState();future=load();}
+  Future<List<Map<String,dynamic>>> load()async{final r=await StudyBoxBackend.client.from('alerts').select().eq('user_id',StudyBoxAuthService.currentUser!.id).order('created_at',ascending:false).limit(100);return (r as List).cast<Map<String,dynamic>>();}
+  @override Widget build(BuildContext context)=>FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return Center(child:Text('تعذر تحميل التنبيهات: '+s.error.toString()));final rows=s.data??[];if(rows.isEmpty)return const Center(child:Text('لا توجد تنبيهات حالياً'));return RefreshIndicator(onRefresh:()async{setState(()=>future=load());await future;},child:ListView.separated(padding:const EdgeInsets.all(12),itemCount:rows.length,separatorBuilder:(_,__)=>const SizedBox(height:6),itemBuilder:(c,i){final r=rows[i];return Card(elevation:0,child:ListTile(leading:const Icon(Icons.notifications_active_outlined),title:Text(r['title'].toString(),style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text(r['body']?.toString()??''),trailing:Text(r['status']?.toString()??'')));}));});
+}
+
+class _BoxSettingsPage extends StatefulWidget {
+  const _BoxSettingsPage({required this.name,required this.prefs,required this.onSaved});
+  final String name;final Map<String,dynamic> prefs;final void Function(String,Map<String,dynamic>,ThemeMode) onSaved;
+  @override State<_BoxSettingsPage> createState()=>_BoxSettingsPageState();
+}
+class _BoxSettingsPageState extends State<_BoxSettingsPage>{
+  late final name=TextEditingController(text:widget.name);late Map<String,dynamic> prefs=Map<String,dynamic>.from(widget.prefs);late ThemeMode mode=BoxThemeController.mode.value;bool busy=false;
+  @override void dispose(){name.dispose();super.dispose();}
+  Future<void> save()async{setState(()=>busy=true);try{await StudyBoxBackend.client.from('profiles').update({'display_name':name.text.trim(),'notification_preferences':prefs,'theme_mode':mode.name}).eq('user_id',StudyBoxAuthService.currentUser!.id);widget.onSaved(name.text.trim(),prefs,mode);if(mounted)Navigator.pop(context);}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر حفظ الإعدادات: '+e.toString())));}finally{if(mounted)setState(()=>busy=false);}}
+  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('الإعدادات')),body:ListView(padding:const EdgeInsets.all(16),children:[
+    _sectionTitle(context,'الملف الشخصي',Icons.person_outline),TextField(controller:name,decoration:const InputDecoration(labelText:'الاسم الظاهر')),
+    const SizedBox(height:18),_sectionTitle(context,'التنبيهات',Icons.notifications_none),
+    for(final e in const {'announcements':'إعلانات الدفعة','messages':'الرسائل الجديدة','exams':'مواعيد الاختبارات','tasks':'المهام والتذكيرات'}.entries)SwitchListTile(contentPadding:EdgeInsets.zero,title:Text(e.value),value:prefs[e.key]!=false,onChanged:(v)=>setState(()=>prefs[e.key]=v)),
+    const SizedBox(height:12),_sectionTitle(context,'المظهر',Icons.palette_outlined),
+    RadioListTile<ThemeMode>(value:ThemeMode.light,groupValue:mode,title:const Text('فاتح'),onChanged:(v)=>setState(()=>mode=v!)),
+    RadioListTile<ThemeMode>(value:ThemeMode.dark,groupValue:mode,title:const Text('داكن'),onChanged:(v)=>setState(()=>mode=v!)),
+    RadioListTile<ThemeMode>(value:ThemeMode.system,groupValue:mode,title:const Text('حسب الجهاز'),onChanged:(v)=>setState(()=>mode=v!)),
+    const SizedBox(height:16),FilledButton.icon(onPressed:busy?null:save,icon:const Icon(Icons.save_outlined),label:Text(busy?'جارٍ الحفظ...':'حفظ الإعدادات')),
+  ]));
+}
+
+class _BoxAdminPage extends StatefulWidget {
+  const _BoxAdminPage();
+  @override State<_BoxAdminPage> createState()=>_BoxAdminPageState();
+}
+class _BoxAdminPageState extends State<_BoxAdminPage>{
+  Future<List<Map<String,dynamic>>>? future;
+  @override void initState(){super.initState();future=load();}
+  Future<List<Map<String,dynamic>>> load()async{final r=await StudyBoxBackend.client.from('student_batches').select().order('created_at',ascending:false);return (r as List).cast<Map<String,dynamic>>();}
+  Future<void> createBatch()async{final n=TextEditingController(),dpt=TextEditingController(),cohort=TextEditingController();final ok=await showDialog<bool>(context:context,builder:(d)=>AlertDialog(title:const Text('إنشاء دفعة دراسية'),content:Column(mainAxisSize:MainAxisSize.min,children:[TextField(controller:n,decoration:const InputDecoration(labelText:'اسم الدفعة')),TextField(controller:dpt,decoration:const InputDecoration(labelText:'التخصص')),TextField(controller:cohort,decoration:const InputDecoration(labelText:'السنة / المستوى'))]),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('إلغاء')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('إنشاء'))]));if(ok==true&&n.text.trim().isNotEmpty){try{final b=await StudyBoxBackend.client.from('student_batches').insert({'name':n.text.trim(),'department':dpt.text.trim(),'cohort':cohort.text.trim()}).select().single();await StudyBoxBackend.client.from('student_batch_members').insert({'batch_id':b['id'],'user_id':StudyBoxAuthService.currentUser!.id,'member_role':'representative'});setState(()=>future=load());}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر إنشاء الدفعة: '+e.toString())));}}n.dispose();dpt.dispose();cohort.dispose();}
+  Future<void> addMember(String batchId)async{final u=TextEditingController(text:'@');String role='student',selected='';List<Map<String,dynamic>> matches=[];await showDialog<void>(context:context,builder:(d)=>StatefulBuilder(builder:(c,setD)=>AlertDialog(title:const Text('إضافة طالب أو مندوب'),content:Column(mainAxisSize:MainAxisSize.min,children:[
+    TextField(controller:u,decoration:const InputDecoration(labelText:'اسم المستخدم @')),
+    DropdownButtonFormField<String>(value:role,decoration:const InputDecoration(labelText:'الدور'),items:const [DropdownMenuItem(value:'student',child:Text('طالب')),DropdownMenuItem(value:'representative',child:Text('مندوب دفعة'))],onChanged:(v)=>setD(()=>role=v??'student')),
+    TextButton.icon(onPressed:()async{final r=await StudyBoxBackend.client.rpc('search_profiles_by_username',params:{'search_prefix':u.text.trim().toLowerCase()});setD(()=>matches=(r as List).cast<Map<String,dynamic>>());},icon:const Icon(Icons.search),label:const Text('بحث')),
+    ...matches.map((m)=>ListTile(title:Text(m['display_name']?.toString()??''),subtitle:Text(m['username'].toString()),selected:selected==m['user_id'].toString(),onTap:()=>setD(()=>selected=m['user_id'].toString()))),
+  ]),actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text('إلغاء')),FilledButton(onPressed:selected.isEmpty?null:()async{try{await StudyBoxBackend.client.from('student_batch_members').upsert({'batch_id':batchId,'user_id':selected,'member_role':role});if(c.mounted)Navigator.pop(c);}catch(e){if(c.mounted)ScaffoldMessenger.of(c).showSnackBar(SnackBar(content:Text('تعذرت الإضافة: '+e.toString())));}},child:const Text('إضافة'))])));u.dispose();}
+  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('لوحة المدير')),body:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return Center(child:Text('تعذر تحميل الدفعات: '+s.error.toString()));final rows=s.data??[];if(rows.isEmpty)return const Center(child:Text('لم يتم إنشاء دفعات بعد'));return ListView(padding:const EdgeInsets.all(12),children:rows.map((b)=>Card(elevation:0,child:ListTile(leading:const Icon(Icons.groups_2_outlined),title:Text(b['name'].toString()),subtitle:Text((b['department']??'').toString()+' • '+(b['cohort']??'').toString()),trailing:IconButton(tooltip:'إضافة عضو أو مندوب',icon:const Icon(Icons.person_add_alt_1),onPressed:()=>addMember(b['id'].toString()))))).toList());}),floatingActionButton:FloatingActionButton.extended(onPressed:createBatch,icon:const Icon(Icons.add),label:const Text('إنشاء دفعة')));
 }
 class _Records extends StatefulWidget {
   const _Records({required this.module}); final _Module module;
