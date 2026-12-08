@@ -1,6 +1,8 @@
-package com.zulip.flutter
+package com.box.app
 
 import android.content.Intent
+import com.zulip.flutter.AndroidIntentEventListener
+import com.zulip.flutter.AndroidIntentEventsStreamHandler
 import com.zulip.flutter.notifications.NotificationTapEventListener
 import com.zulip.flutter.notifications.NotificationTapEventsStreamHandler
 import io.flutter.embedding.android.FlutterActivity

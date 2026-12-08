@@ -24,7 +24,7 @@ val keystoreProperties: Properties? = try {
 }
 
 android {
-    namespace = "com.zulip.flutter"
+    namespace = "com.box.app"
 
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
