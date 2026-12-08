@@ -135,3 +135,32 @@ drop trigger if exists alerts_enqueue_push_delivery on public.alerts;
 create trigger alerts_enqueue_push_delivery
 after insert on public.alerts
 for each row execute function private.enqueue_push_delivery();
+
+
+create or replace function public.search_profiles_by_username(search_prefix text)
+returns table (user_id uuid, username text, display_name text)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Authentication required' using errcode = '28000';
+  end if;
+  if search_prefix is null
+     or length(search_prefix) < 2
+     or length(search_prefix) > 31
+     or search_prefix !~ '^@[a-zA-Z0-9_]+$' then
+    return;
+  end if;
+  return query
+    select p.user_id, p.username, p.display_name
+    from public.profiles p
+    where lower(p.username) like lower(search_prefix) || '%'
+    order by p.username
+    limit 10;
+end;
+$$;
+revoke all on function public.search_profiles_by_username(text) from public, anon;
+grant execute on function public.search_profiles_by_username(text) to authenticated;
