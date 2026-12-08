@@ -427,7 +427,7 @@ class _MainMenu extends StatelessWidget {
           final navigator = Navigator.of(context);
           navigator.pop();
           navigator.push(MaterialPageRoute<void>(
-            builder: (_) => const StudyBoxHubPage()));
+            builder: (_) => StudyBoxHubPage(backendInitialization: Future<void>.value())));
         },
       ),
       const _AboutZulipButton(),
