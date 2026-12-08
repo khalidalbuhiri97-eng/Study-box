@@ -45,6 +45,26 @@ jobs:
           --dart-define=BOX_FIREBASE_SENDER_ID="${{ secrets.BOX_FIREBASE_SENDER_ID }}"
           --dart-define=BOX_FIREBASE_PROJECT_ID="${{ secrets.BOX_FIREBASE_PROJECT_ID }}"
 
+      - name: Install and launch APK in Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            APK=build/app/outputs/flutter-apk/app-release.apk
+            adb install -r "$APK"
+            PACKAGE=$(aapt dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")
+            test -n "$PACKAGE"
+            adb shell monkey -p "$PACKAGE" 1
+            sleep 15
+            if adb logcat -d -t 1500 | grep -E "FATAL EXCEPTION|Process: $PACKAGE"; then
+              echo "Box crashed during emulator startup"
+              exit 1
+            fi
+
       - name: Upload APK
         uses: actions/upload-artifact@v6
         with:
