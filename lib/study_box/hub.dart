@@ -284,17 +284,22 @@ class _SignInPageState extends State<_SignInPage> {
                   height: 104,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(30),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF06194D), Color(0xFF020A27), Color(0xFF111A65)],
+                    ),
                     border: Border.all(color: const Color(0xFF9AB9FF), width: 1.5),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF5756D8).withValues(alpha: 0.20),
-                        blurRadius: 28,
+                        color: const Color(0xFF5756D8).withValues(alpha: 0.28),
+                        blurRadius: 30,
                         offset: const Offset(0, 12),
                       ),
                     ],
                   ),
                   clipBehavior: Clip.antiAlias,
-                  child: Image.asset('assets/app-icons/box-app-icon.webp'),
+                  child: const CustomPaint(painter: _BoxCubePainter()),
                 ),
               ),
               const SizedBox(height: 14),
@@ -460,6 +465,54 @@ class _BrandOrb extends StatelessWidget {
     ),
   );
 }
+class _BoxCubePainter extends CustomPainter {
+  const _BoxCubePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final sx = size.width / 100;
+    final sy = size.height / 100;
+    canvas.save();
+    canvas.scale(sx, sy);
+
+    final top = Path()
+      ..moveTo(50, 17)..lineTo(80, 34)..lineTo(50, 51)..lineTo(20, 34)..close();
+    final left = Path()
+      ..moveTo(20, 39)..lineTo(47, 55)..lineTo(47, 88)..lineTo(20, 72)..close();
+    final right = Path()
+      ..moveTo(53, 55)..lineTo(80, 39)..lineTo(80, 72)..lineTo(53, 88)..close();
+
+    final topPaint = Paint()..shader = const LinearGradient(
+      colors: [Color(0xFF29E5FF), Color(0xFF087BFF), Color(0xFF873BFF)],
+      begin: Alignment.topLeft, end: Alignment.bottomRight,
+    ).createShader(const Rect.fromLTWH(18, 16, 64, 38));
+    final leftPaint = Paint()..shader = const LinearGradient(
+      colors: [Color(0xFFDA35FF), Color(0xFF573BFF), Color(0xFF087BFF)],
+      begin: Alignment.topLeft, end: Alignment.bottomRight,
+    ).createShader(const Rect.fromLTWH(18, 38, 32, 52));
+    final rightPaint = Paint()..shader = const LinearGradient(
+      colors: [Color(0xFF08DFFF), Color(0xFF087BFF), Color(0xFF173BFF)],
+      begin: Alignment.topLeft, end: Alignment.bottomRight,
+    ).createShader(const Rect.fromLTWH(50, 38, 32, 52));
+    canvas.drawPath(top, topPaint);
+    canvas.drawPath(left, leftPaint);
+    canvas.drawPath(right, rightPaint);
+
+    final stroke = Paint()
+      ..color = const Color(0xFF7BEAFF).withValues(alpha: 0.9)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawPath(top, stroke);
+    canvas.drawPath(left, stroke);
+    canvas.drawPath(right, stroke);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 enum _Module { tasks, calendar, exams, alerts, files }
 enum _PortalTab { home, chats, schedule, files, alerts }
 
