@@ -182,15 +182,23 @@ class _FilesState extends State<_Files> {
     return (r as List).cast<Map<String,dynamic>>();
   }
   Future<void> upload()async{
-    final picked=await FilePicker.platform.pickFiles(withData:true);if(picked==null||picked.files.isEmpty)return;
-    final f=picked.files.single;if(f.bytes==null)return;
-    if(f.size>50*1024*1024){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('الحد الأقصى 50 ميجابايت')));return;}
-    final uid=StudyBoxAuthService.currentUser!.id,path='$uid/${DateTime.now().microsecondsSinceEpoch}_${f.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'),'_')}';
+    final f=await FilePicker.pickFile();
+    if(f==null)return;
     try{
-      await StudyBoxBackend.client.storage.from('study-box-files').uploadBinary(path,f.bytes!,fileOptions:FileOptions(contentType:f.mimeType));
-      await StudyBoxBackend.client.from('files').insert({'user_id':uid,'file_name':f.name,'object_path':path,'mime_type':f.mimeType,'size_bytes':f.size});
+      final bytes=await f.readAsBytes();
+      final size=f.lengthSync()??await f.length()??bytes.length;
+      if(size>50*1024*1024){
+        if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('الحد الأقصى 50 ميجابايت')));
+        return;
+      }
+      final uid=StudyBoxAuthService.currentUser!.id;
+      final path='$uid/${DateTime.now().microsecondsSinceEpoch}_${f.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'),'_')}';
+      await StudyBoxBackend.client.storage.from('study-box-files').uploadBinary(path,bytes,fileOptions:FileOptions(contentType:f.mimeType));
+      await StudyBoxBackend.client.from('files').insert({'user_id':uid,'file_name':f.name,'object_path':path,'mime_type':f.mimeType,'size_bytes':size});
       if(mounted)setState((){});
-    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('فشل رفع الملف: $e')));}
+    }catch(e){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('فشل رفع الملف: $e')));
+    }
   }
   Future<void> open(Map<String,dynamic> row)async{
     final url=await StudyBoxBackend.client.storage.from('study-box-files').createSignedUrl(row['object_path'].toString(),300);
