@@ -28,27 +28,102 @@ String _mimeTypeForName(String name) {
   };
 }
 
-class StudyBoxHubPage extends StatefulWidget {
+class StudyBoxHubPage extends StatelessWidget {
   const StudyBoxHubPage({super.key});
-  @override State<StudyBoxHubPage> createState() => _StudyBoxHubPageState();
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    locale: const Locale('ar'),
+    supportedLocales: const [Locale('ar')],
+    theme: ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFF5756D8),
+        brightness: Brightness.light,
+      ),
+      scaffoldBackgroundColor: const Color(0xFFF6F7FC),
+      appBarTheme: const AppBarTheme(
+        centerTitle: false,
+        backgroundColor: Color(0xFFF6F7FC),
+        surfaceTintColor: Colors.transparent,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: const Color(0xFFF1F2F8),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Color(0xFFE5E7F0)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Color(0xFF5756D8), width: 1.5),
+        ),
+      ),
+    ),
+    home: !StudyBoxBackend.isInitialized
+      ? const _BackendUnavailablePage()
+      : StreamBuilder<AuthState>(
+          stream: StudyBoxAuthService.authChanges,
+          builder: (_, __) => StudyBoxAuthService.currentUser == null
+            ? const _SignInPage()
+            : const _ModulesPage(),
+        ),
+  );
 }
-class _StudyBoxHubPageState extends State<StudyBoxHubPage> {
-  @override Widget build(BuildContext context) {
-    if (!StudyBoxBackend.isInitialized) return const Scaffold(body: Center(child: Text('تعذر الاتصال بخدمات Box')));
-    return StreamBuilder<AuthState>(
-      stream: StudyBoxAuthService.authChanges,
-      builder: (_, __) => StudyBoxAuthService.currentUser == null
-        ? const _SignInPage() : const _ModulesPage());
-  }
+
+class _BackendUnavailablePage extends StatelessWidget {
+  const _BackendUnavailablePage();
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(
+    body: Center(
+      child: Padding(
+        padding: EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.cloud_off_rounded, size: 54),
+            SizedBox(height: 16),
+            Text('تعذر الاتصال بخدمات Box',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            SizedBox(height: 8),
+            Text('تحقق من اتصال الإنترنت ثم حاول مرة أخرى.',
+              textAlign: TextAlign.center),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 class _SignInPage extends StatefulWidget {
   const _SignInPage();
   @override State<_SignInPage> createState() => _SignInPageState();
 }
+
 class _SignInPageState extends State<_SignInPage> {
-  final email=TextEditingController(), password=TextEditingController(), name=TextEditingController(), username=TextEditingController();
-  bool signup=false, busy=false; String? message;
-  @override void dispose(){email.dispose();password.dispose();name.dispose();username.dispose();super.dispose();}
+  final email = TextEditingController();
+  final password = TextEditingController();
+  final name = TextEditingController();
+  final username = TextEditingController();
+  bool signup = false;
+  bool busy = false;
+  bool hidePassword = true;
+  String? message;
+
+  @override
+  void dispose() {
+    email.dispose();
+    password.dispose();
+    name.dispose();
+    username.dispose();
+    super.dispose();
+  }
+
   Future<void> submit() async {
     final normalizedUsername = username.text.trim().toLowerCase();
     if (signup && !RegExp(r'^@[a-z][a-z0-9_]{2,29}$').hasMatch(normalizedUsername)) {
@@ -81,20 +156,193 @@ class _SignInPageState extends State<_SignInPage> {
     }
     if (mounted) setState(() => busy = false);
   }
-  @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Box')),
-    body:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:440),child:ListView(
-      shrinkWrap:true,padding:const EdgeInsets.all(24),children:[
-        const Icon(Icons.school_outlined,size:64),const SizedBox(height:16),
-        Text(signup?'إنشاء حساب':'تسجيل الدخول',textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineSmall),
-        if(signup) TextField(controller:name,decoration:const InputDecoration(labelText:'الاسم')),
-        if(signup) TextField(controller:username,autocorrect:false,decoration:const InputDecoration(labelText:'اسم المستخدم الفريد',hintText:'@username',helperText:'يبدأ بـ @، أحرف إنجليزية وأرقام وشرطة سفلية')),
-        TextField(controller:email,keyboardType:TextInputType.emailAddress,decoration:const InputDecoration(labelText:'البريد الإلكتروني')),
-        TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'كلمة المرور')),
-        if(message!=null) Text(message!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
-        const SizedBox(height:16),FilledButton(onPressed:busy?null:submit,child:Text(signup?'إنشاء الحساب':'دخول')),
-        TextButton(onPressed:()=>setState(()=>signup=!signup),child:Text(signup?'لدي حساب':'إنشاء حساب جديد')),
-      ]))));
+
+  Future<void> resetPassword() async {
+    if (email.text.trim().isEmpty) {
+      setState(() => message = 'أدخل بريدك الإلكتروني أولاً لإرسال رابط الاستعادة.');
+      return;
+    }
+    setState(() { busy = true; message = null; });
+    try {
+      await StudyBoxBackend.client.auth.resetPasswordForEmail(email.text.trim());
+      message = 'إذا كان البريد مسجلاً، فسيصلك رابط إعادة تعيين كلمة المرور.';
+    } catch (error) {
+      message = 'تعذر إرسال رابط الاستعادة: $error';
+    }
+    if (mounted) setState(() => busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
+            shrinkWrap: true,
+            children: [
+              const SizedBox(height: 12),
+              Center(
+                child: Container(
+                  width: 112,
+                  height: 112,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(30),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF5756D8).withValues(alpha: 0.20),
+                        blurRadius: 28,
+                        offset: const Offset(0, 12),
+                      ),
+                    ],
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Image.asset('assets/app-icons/box-app-icon.png'),
+                ),
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'Box',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: 0.3),
+              ),
+              const SizedBox(height: 7),
+              Text(
+                'مساحتك للتواصل والتنظيم في مكان واحد',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: const Color(0xFF73768A),
+                ),
+              ),
+              const SizedBox(height: 30),
+              Card(
+                elevation: 0,
+                color: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(26),
+                  side: const BorderSide(color: Color(0xFFE9EAF2)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(22),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        signup ? 'إنشاء حساب جديد' : 'مرحباً بعودتك',
+                        textAlign: TextAlign.right,
+                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        signup ? 'أنشئ حسابك وابدأ باستخدام Box' : 'سجّل الدخول للمتابعة إلى حسابك',
+                        textAlign: TextAlign.right,
+                        style: const TextStyle(color: Color(0xFF777A8D)),
+                      ),
+                      const SizedBox(height: 22),
+                      if (signup) ...[
+                        TextField(
+                          controller: name,
+                          textDirection: TextDirection.rtl,
+                          decoration: const InputDecoration(
+                            labelText: 'الاسم',
+                            prefixIcon: Icon(Icons.person_outline_rounded),
+                          ),
+                        ),
+                        const SizedBox(height: 13),
+                        TextField(
+                          controller: username,
+                          autocorrect: false,
+                          textDirection: TextDirection.ltr,
+                          decoration: const InputDecoration(
+                            labelText: 'اسم المستخدم الفريد',
+                            hintText: '@username',
+                            helperText: 'يبدأ بـ @، أحرف إنجليزية وأرقام وشرطة سفلية',
+                            prefixIcon: Icon(Icons.alternate_email_rounded),
+                          ),
+                        ),
+                        const SizedBox(height: 13),
+                      ],
+                      TextField(
+                        controller: email,
+                        keyboardType: TextInputType.emailAddress,
+                        autocorrect: false,
+                        textDirection: TextDirection.ltr,
+                        decoration: const InputDecoration(
+                          labelText: 'البريد الإلكتروني',
+                          prefixIcon: Icon(Icons.mail_outline_rounded),
+                        ),
+                      ),
+                      const SizedBox(height: 13),
+                      TextField(
+                        controller: password,
+                        obscureText: hidePassword,
+                        textDirection: TextDirection.ltr,
+                        decoration: InputDecoration(
+                          labelText: 'كلمة المرور',
+                          prefixIcon: const Icon(Icons.lock_outline_rounded),
+                          suffixIcon: IconButton(
+                            tooltip: hidePassword ? 'إظهار كلمة المرور' : 'إخفاء كلمة المرور',
+                            onPressed: () => setState(() => hidePassword = !hidePassword),
+                            icon: Icon(hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                          ),
+                        ),
+                      ),
+                      if (!signup)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton(
+                            onPressed: busy ? null : resetPassword,
+                            child: const Text('نسيت كلمة المرور؟'),
+                          ),
+                        ),
+                      if (message != null) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.55),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(message!, textAlign: TextAlign.right,
+                            style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer)),
+                        ),
+                      ],
+                      const SizedBox(height: 18),
+                      SizedBox(
+                        height: 54,
+                        child: FilledButton(
+                          onPressed: busy ? null : submit,
+                          child: busy
+                            ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                            : Text(signup ? 'إنشاء الحساب' : 'تسجيل الدخول',
+                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: busy ? null : () => setState(() {
+                          signup = !signup;
+                          message = null;
+                        }),
+                        child: Text(signup ? 'لديك حساب بالفعل؟ تسجيل الدخول' : 'ليس لديك حساب؟ إنشاء حساب جديد'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'Box • تواصل، مهام، مواعيد وملفات',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: Color(0xFF9295A7)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 enum _Module { tasks, calendar, exams, alerts, files }
 class _ModulesPage extends StatefulWidget {
