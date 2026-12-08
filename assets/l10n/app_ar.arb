@@ -19,7 +19,7 @@
   },
   "aboutPageAppVersion": "نسخة التطبيق",
   "aboutPageOpenSourceLicenses": "10.0.151.1",
-  "aboutPageTitle": "حول Study-box",
+  "aboutPageTitle": "حول Box",
   "chooseAccountPageTitle": "اختر حساب",
   "settingsPageTitle": "الإعدادات",
   "switchAccountButtonTooltip": "تبديل الحساب",
@@ -32,5 +32,5 @@
   "wildcardMentionStreamDescription": "إخطار الدفق",
   "wildcardMentionTopic": "الموضوع",
   "wildcardMentionTopicDescription": "إخطار الموضوع",
-  "zulipAppTitle": "Study-box"
+  "zulipAppTitle": "Box"
 }
