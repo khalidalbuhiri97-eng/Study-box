@@ -35,7 +35,7 @@ class _BoxChatPageState extends State<BoxChatPage>{
           DropdownMenuItem(value:'channel',child:Text('قناة إعلانات')),
           DropdownMenuItem(value:'direct',child:Text('محادثة خاصة')),
         ],onChanged:(v)=>update(()=>kind=v??'group')),
-        if(kind!='direct')TextField(controller:title,decoration:const InputDecoration(labelText:'اسم المجموعة أو القناة')),
+        if(kind!='direct')TextField(controller:title,onChanged:(_)=>update((){}),decoration:const InputDecoration(labelText:'اسم المجموعة أو القناة')),
         const SizedBox(height:10),
         TextField(controller:query,decoration:const InputDecoration(labelText:'ابحث عن أعضاء باسم المستخدم',hintText:'@username')),
         Align(alignment:Alignment.centerLeft,child:TextButton.icon(onPressed:()async{
