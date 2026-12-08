@@ -37,6 +37,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Set up Shorebird
         uses: shorebirdtech/setup-shorebird@v1
