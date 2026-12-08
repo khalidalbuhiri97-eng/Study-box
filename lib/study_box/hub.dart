@@ -30,52 +30,42 @@ String _mimeTypeForName(String name) {
 
 class StudyBoxHubPage extends StatelessWidget {
   const StudyBoxHubPage({super.key});
-
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    locale: const Locale('ar'),
-    supportedLocales: const [Locale('ar')],
-    theme: ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFF5756D8),
-        brightness: Brightness.light,
-      ),
-      scaffoldBackgroundColor: const Color(0xFFF6F7FC),
-      appBarTheme: const AppBarTheme(
-        centerTitle: false,
-        backgroundColor: Color(0xFFF6F7FC),
-        surfaceTintColor: Colors.transparent,
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: const Color(0xFFF1F2F8),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Color(0xFFE5E7F0)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Color(0xFF5756D8), width: 1.5),
+  Widget build(BuildContext context) => ValueListenableBuilder<ThemeMode>(
+    valueListenable: BoxThemeController.mode,
+    builder: (context, mode, _) => MaterialApp(
+      debugShowCheckedModeBanner: false,
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar')],
+      themeMode: mode,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF315C9B), brightness: Brightness.light),
+        scaffoldBackgroundColor: const Color(0xFFF5F8FC),
+        appBarTheme: const AppBarTheme(centerTitle: false, backgroundColor: Color(0xFFF5F8FC), surfaceTintColor: Colors.transparent),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true, fillColor: const Color(0xFFF0F4FA),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFE0E8F2))),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFF315C9B), width: 1.5)),
         ),
       ),
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6E9ED8), brightness: Brightness.dark),
+        inputDecorationTheme: InputDecorationTheme(border: OutlineInputBorder(borderRadius: BorderRadius.circular(16))),
+      ),
+      home: !StudyBoxBackend.isInitialized
+        ? const _BackendUnavailablePage()
+        : StreamBuilder<AuthState>(
+            stream: StudyBoxAuthService.authChanges,
+            builder: (_, __) => StudyBoxAuthService.currentUser == null
+              ? const _SignInPage()
+              : const _ModulesPage(),
+          ),
     ),
-    home: !StudyBoxBackend.isInitialized
-      ? const _BackendUnavailablePage()
-      : StreamBuilder<AuthState>(
-          stream: StudyBoxAuthService.authChanges,
-          builder: (_, __) => StudyBoxAuthService.currentUser == null
-            ? const _SignInPage()
-            : const _ModulesPage(),
-        ),
   );
 }
-
 class _BackendUnavailablePage extends StatelessWidget {
   const _BackendUnavailablePage();
 
