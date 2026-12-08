@@ -14,7 +14,7 @@ class ZulipLocalizationsAr extends ZulipLocalizations {
   ZulipLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get aboutPageTitle => 'عن زوليب';
+  String get aboutPageTitle => 'حول Box';
 
   @override
   String get aboutPageAppVersion => 'نسخة التطبيق';
