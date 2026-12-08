@@ -118,11 +118,11 @@ class StudyBoxHubPage extends StatelessWidget {
       home: FutureBuilder<void>(
         future: backendInitialization,
         builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const _StartingPage();
-          }
-          if (!StudyBoxBackend.isInitialized) {
-            return const _BackendUnavailablePage();
+          // Keep the native sign-in form visible while Supabase initializes.
+          // The form already handles unavailable-backend errors without changing its UI.
+          if (snapshot.connectionState != ConnectionState.done ||
+              !StudyBoxBackend.isInitialized) {
+            return const _SignInPage();
           }
           return StreamBuilder<AuthState>(
             stream: StudyBoxAuthService.authChanges,
@@ -207,6 +207,10 @@ class _SignInPageState extends State<_SignInPage> {
   }
 
   Future<void> submit() async {
+    if (!StudyBoxBackend.isInitialized) {
+      setState(() => message = 'خدمات الدخول لم تجهز بعد. تحقق من الاتصال ثم أعد المحاولة.');
+      return;
+    }
     final normalizedUsername = username.text.trim().toLowerCase();
     if (signup && !RegExp(r'^@[a-z][a-z0-9_]{2,29}$').hasMatch(normalizedUsername)) {
       setState(() => message = 'اسم المستخدم يجب أن يبدأ بـ @ ويتكون من 3 إلى 30 حرفاً إنجليزياً أو رقماً أو _');
