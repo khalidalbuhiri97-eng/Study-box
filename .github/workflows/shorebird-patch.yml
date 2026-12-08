@@ -1,0 +1,45 @@
+name: Shorebird Android Patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+
+jobs:
+  patch:
+    name: Publish an over-the-air Box update
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Shorebird
+        uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
+
+      - name: Verify patch prerequisites
+        run: |
+          test -n "$SHOREBIRD_TOKEN"
+          test -f shorebird.yaml
+          grep -Eq '^app_id:[[:space:]]*[0-9a-fA-F-]+' shorebird.yaml
+
+      - name: Publish latest Android patch
+        uses: shorebirdtech/shorebird-patch@v1
+        with:
+          platform: android
+          release-version: latest
+          track: stable
