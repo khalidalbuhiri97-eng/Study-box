@@ -30,7 +30,7 @@ class _StudentPlatformPageState extends State<StudentPlatformPage> {
       final db = StudyBoxBackend.client;
       profile = await db.from('profiles').select().eq('user_id',uid).maybeSingle() ?? {};
       roles = (await db.from('user_roles').select('role').eq('user_id',uid) as List).cast<Map<String,dynamic>>();
-      memberships = (await db.from('batch_members').select('batch_id,member_role,batches(name)').eq('user_id',uid) as List).cast<Map<String,dynamic>>();
+      memberships = (await db.from('student_batch_members').select('batch_id,member_role,student_batches(name)').eq('user_id',uid) as List).cast<Map<String,dynamic>>();
       admin = roles.any((r) => r['role'] == 'admin');
       rep = memberships.any((r) => r['member_role'] == 'representative');
       final alertRows = await db.from('alerts').select('id,status').eq('user_id',uid);
@@ -41,7 +41,7 @@ class _StudentPlatformPageState extends State<StudentPlatformPage> {
         batchName = (m['batches'] as Map?)?['name']?.toString();
         final result = await Future.wait([
           db.from('batch_announcements').select().eq('batch_id',batchId!).order('created_at',ascending:false).limit(6),
-          db.from('batch_timetable').select().eq('batch_id',batchId!).order('weekday').order('starts_at'),
+          db.from('batch_schedule_items').select().eq('batch_id',batchId!).order('weekday').order('starts_at'),
           db.from('batch_exams').select().eq('batch_id',batchId!).gte('starts_at',DateTime.now().toUtc().toIso8601String()).order('starts_at').limit(6),
         ]);
         notices = (result[0] as List).cast<Map<String,dynamic>>();
@@ -160,7 +160,7 @@ class _StudentPlatformPageState extends State<StudentPlatformPage> {
       TextField(controller:t,decoration:const InputDecoration(labelText:'العنوان')),TextField(controller:b,decoration:const InputDecoration(labelText:'التفاصيل'),maxLines:3),
       SwitchListTile(value:urgent,title:const Text('عاجل'),onChanged:(v)=>setD(()=>urgent=v)),
     ]),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('إلغاء')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('نشر'))])));
-    if(ok==true&&t.text.trim().isNotEmpty)await StudyBoxBackend.client.from('batch_announcements').insert({'batch_id':batchId,'author_id':uid,'title':t.text.trim(),'body':b.text.trim(),'is_urgent':urgent});
+    if(ok==true&&t.text.trim().isNotEmpty)await StudyBoxBackend.client.from('batch_announcements').insert({'batch_id':batchId,'created_by':uid,'title':t.text.trim(),'body':b.text.trim(),'is_urgent':urgent});
     t.dispose();b.dispose();refresh();
   }
   Future<void> addLesson()async{
@@ -172,7 +172,7 @@ class _StudentPlatformPageState extends State<StudentPlatformPage> {
       TextButton(onPressed:()async{final v=await showTimePicker(context:c,initialTime:to);if(v!=null)setD(()=>to=v);},child:Text('إلى '+to.format(c))),
     ]),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('إلغاء')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('حفظ'))])));
     String tm(TimeOfDay v)=>v.hour.toString().padLeft(2,'0')+':'+v.minute.toString().padLeft(2,'0')+':00';
-    if(ok==true&&s.text.trim().isNotEmpty)await StudyBoxBackend.client.from('batch_timetable').insert({'batch_id':batchId,'subject':s.text.trim(),'room':room.text.trim(),'weekday':day,'starts_at':tm(from),'ends_at':tm(to),'created_by':uid});
+    if(ok==true&&s.text.trim().isNotEmpty)await StudyBoxBackend.client.from('batch_schedule_items').insert({'batch_id':batchId,'subject':s.text.trim(),'room':room.text.trim(),'weekday':day,'starts_at':tm(from),'ends_at':tm(to),'created_by':uid});
     s.dispose();room.dispose();refresh();
   }
   Future<void> addExam()async{
@@ -231,7 +231,7 @@ class _SettingsPageState extends State<_SettingsPage>{
 class _AdminPage extends StatefulWidget {const _AdminPage({required this.onSaved});final VoidCallback onSaved;@override State<_AdminPage> createState()=>_AdminPageState();}
 class _AdminPageState extends State<_AdminPage>{
   final name=TextEditingController(),dept=TextEditingController(),year=TextEditingController();bool busy=false;
-  Future<void> create()async{if(name.text.trim().isEmpty)return;setState(()=>busy=true);try{final row=await StudyBoxBackend.client.from('batches').insert({'name':name.text.trim(),'department':dept.text.trim(),'cohort_year':year.text.trim(),'created_by':StudyBoxBackend.client.auth.currentUser!.id}).select().single();await StudyBoxBackend.client.from('batch_members').insert({'batch_id':row['id'],'user_id':StudyBoxBackend.client.auth.currentUser!.id,'member_role':'representative'});widget.onSaved();if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('تم إنشاء الدفعة')));}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}if(mounted)setState(()=>busy=false);}
+  Future<void> create()async{if(name.text.trim().isEmpty)return;setState(()=>busy=true);try{final row=await StudyBoxBackend.client.from('batches').insert({'name':name.text.trim(),'department':dept.text.trim(),'cohort':year.text.trim(),'created_by':StudyBoxBackend.client.auth.currentUser!.id}).select().single();await StudyBoxBackend.client.from('student_batch_members').insert({'batch_id':row['id'],'user_id':StudyBoxBackend.client.auth.currentUser!.id,'member_role':'representative'});widget.onSaved();if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('تم إنشاء الدفعة')));}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}if(mounted)setState(()=>busy=false);}
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('لوحة المدير')),body:ListView(padding:const EdgeInsets.all(16),children:[
     const ListTile(leading:Icon(Icons.admin_panel_settings,color:_blue),title:Text('إدارة المنصة'),subtitle:Text('إنشاء الدفعات الدراسية')),
     TextField(controller:name,decoration:const InputDecoration(labelText:'اسم الدفعة')),TextField(controller:dept,decoration:const InputDecoration(labelText:'التخصص')),TextField(controller:year,decoration:const InputDecoration(labelText:'السنة أو المستوى')),
