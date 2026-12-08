@@ -141,19 +141,19 @@ const kZulipBrandColor = Color.fromRGBO(0x64, 0x92, 0xfe, 1);
 ///   https://www.figma.com/design/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?node-id=2945-49492&t=MEb4vtp7S26nntxm-0
 class DesignVariables extends ThemeExtension<DesignVariables> {
   static final light = DesignVariables._(
-    background: const Color(0xffffffff),
+    background: const Color(0xfff9faff),
     bannerBgIntDanger: const Color(0xfff2e4e4),
     bannerBgIntInfo: const Color(0xffddecf6),
     bannerBgIntWarning: const Color(0xfffaf5dc),
     bannerTextIntInfo: const Color(0xff06037c),
-    bgBotBar: const Color(0xfff6f6f6),
-    bgContextMenu: const Color(0xfff2f2f2),
+    bgBotBar: const Color(0xffffffff),
+    bgContextMenu: const Color(0xfff3f6ff),
     bgCounterUnread: const Color(0xff666699).withValues(alpha: 0.15),
     bgMenuButtonActive: Colors.black.withValues(alpha: 0.05),
     bgMenuButtonSelected: Colors.white,
     bgMessageRegular: const HSLColor.fromAHSL(1, 0, 0, 1).toColor(),
-    bgSearchInput: const Color(0xffe3e3e3),
-    bgTopBar: const Color(0xfff5f5f5),
+    bgSearchInput: const Color(0xffeaf0ff),
+    bgTopBar: const Color(0xfff4f7ff),
     borderBar: Colors.black.withValues(alpha: 0.2),
     borderMenuButtonSelected: Colors.black.withValues(alpha: 0.2),
     btnBgAttHighIntInfoActive: const Color(0xff1e41d3),
@@ -191,23 +191,23 @@ class DesignVariables extends ThemeExtension<DesignVariables> {
     contextMenuItemText: const Color(0xff381da7),
     contextMenuItemTextDanger: const Color(0xffac0508), // TODO(#831) red/600
     editorButtonPressedBg: Colors.black.withValues(alpha: 0.06),
-    fabBg: const Color(0xff6e69f3),
-    fabBgPressed: const Color(0xff6159e1),
+    fabBg: const Color(0xff075bff),
+    fabBgPressed: const Color(0xff762bff),
     fabLabel: const Color(0xfff1f3fe),
     fabLabelPressed: const Color(0xffeceefc),
     fabShadow: const Color(0xff2b0e8a).withValues(alpha: 0.4),
     folderText: const Color(0xff596680),
     foreground: const Color(0xff000000),
-    groupIcon: const Color(0xff7199fe), // blue/350
-    icon: const Color(0xff6159e1),
-    iconSelected: const Color(0xff222222),
+    groupIcon: const Color(0xff08bceb), // blue/350
+    icon: const Color(0xff075bff),
+    iconSelected: const Color(0xff075bff),
     labelCounterQuantity: const Color(0xff222222).withValues(alpha: 0.6),
     labelCounterUnread: const Color(0xff1a1a1a),
     labelEdited: const HSLColor.fromAHSL(0.35, 0, 0, 0).toColor(),
     labelMenuButton: const Color(0xff222222),
     labelSearchPrompt: const Color(0xff000000).withValues(alpha: 0.5),
     labelTime: const Color(0x00000000).withValues(alpha: 0.49),
-    link: const Color(0xff066bd0), // from "Zulip Web UI kit"
+    link: const Color(0xff075bff), // from "Zulip Web UI kit"
     listMenuItemBg: const Color(0xffcbcdd6),
     listMenuItemIcon: const Color(0xff9194a3),
     listMenuItemText: const Color(0xff2d303c),
@@ -215,12 +215,12 @@ class DesignVariables extends ThemeExtension<DesignVariables> {
     // Keep the color here and the corresponding non-dark mode entry in
     // ios/Runner/Assets.xcassets/LaunchBackground.colorset/Contents.json
     // in sync.
-    mainBackground: const Color(0xfff0f0f0),
+    mainBackground: const Color(0xfff0f4ff),
 
     neutralButtonBg: const Color(0xff8c84ae),
     neutralButtonLabel: const Color(0xff433d5c),
     radioBorder: Color(0xffbbbdc8),
-    radioFillSelected: Color(0xff4370f0),
+    radioFillSelected: Color(0xff075bff),
     statusAway: Color(0xff73788c).withValues(alpha: 0.25),
 
     // Following Web because it uses a gradient, to distinguish it by shape from
@@ -231,7 +231,7 @@ class DesignVariables extends ThemeExtension<DesignVariables> {
     textInput: const Color(0xff000000),
     textMessage: const Color(0xff262626),
     textMessageMuted: const Color(0xff262626).withValues(alpha: 0.6),
-    title: const Color(0xff1a1a1a),
+    title: const Color(0xff101b3b),
     channelColorSwatches: ChannelColorSwatches.light,
     avatarPlaceholderBg: const Color(0x33808080),
     avatarPlaceholderIcon: Colors.black.withValues(alpha: 0.5),
@@ -239,7 +239,7 @@ class DesignVariables extends ThemeExtension<DesignVariables> {
     contextMenuCancelPressedBg: const Color(0xff797986).withValues(alpha: 0.20),
     dmHeaderBg: const HSLColor.fromAHSL(1, 46, 0.35, 0.93).toColor(),
     inboxItemIconMarker: const HSLColor.fromAHSL(0.5, 0, 0, 0.2).toColor(),
-    loginOrDivider: const Color(0xffdedede),
+    loginOrDivider: const Color(0xffdce5ff),
     loginOrDividerText: const Color(0xff575757),
     modalBarrierColor: const Color(0xff000000).withValues(alpha: 0.3),
     mutedUnreadBadge: const HSLColor.fromAHSL(0.5, 0, 0, 0.8).toColor(),
