@@ -60,7 +60,7 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             echo "Shorebird release attempt $attempt of 3"
-            if shorebird release android --artifact apk; then
+            if shorebird release android --flutter-version=3.51.0-0.3.pre --artifact apk; then
               exit 0
             else
               status=$?
