@@ -198,7 +198,7 @@ class _SignInPageState extends State<_SignInPage> {
                     ],
                   ),
                   clipBehavior: Clip.antiAlias,
-                  child: Image.asset('assets/app-icons/box-app-icon.png'),
+                  child: Image.asset('assets/app-icons/box-app-icon.webp'),
                 ),
               ),
               const SizedBox(height: 22),
