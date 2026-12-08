@@ -39,6 +39,10 @@ jobs:
         with:
           cache: true
 
+      # Flutter generates the Android Gradle wrapper on the first Android build.
+      - name: Prepare Android Gradle wrapper
+        run: shorebird flutter build apk --debug
+
       - name: Initialize Box in Shorebird
         run: |
           if [ -f shorebird.yaml ] && grep -Eq '^app_id:[[:space:]]*[0-9a-fA-F-]+' shorebird.yaml; then
