@@ -1,6 +1,6 @@
-# Study-box productivity workspace
+# Box productivity workspace
 
-This phase adds a Flutter entry point from the existing Zulip-derived main menu to the Study-box personal workspace.
+This phase adds a Flutter entry point from the existing Zulip-derived main menu to the Box personal workspace.
 
 ## Available modules
 
