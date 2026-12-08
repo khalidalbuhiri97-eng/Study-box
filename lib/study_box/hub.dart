@@ -388,7 +388,7 @@ class _ModulesPageState extends State<_ModulesPage> {
     _PortalTab.home=>_StudentDashboard(batchId:batchId,batchName:batchName,name:displayName??'',canManage:admin||representative),
     _PortalTab.chats=>const BoxChatPage(),
     _PortalTab.schedule=>_BatchSchedulePage(batchId:batchId,batchName:batchName,canManage:admin||representative),
-    _PortalTab.files=>const _Files(),
+    _PortalTab.files=>_Files(batchId:batchId,canManage:admin||representative),
     _PortalTab.alerts=>_StudentAlertsPage(onRead:loadIdentity),
   };
   @override Widget build(BuildContext context){
@@ -717,45 +717,55 @@ class _RecordsState extends State<_Records> {
     floatingActionButton:FloatingActionButton.extended(onPressed:add,icon:const Icon(Icons.add),label:const Text('إضافة')));
 }
 class _Files extends StatefulWidget {
-  const _Files(); @override State<_Files> createState()=>_FilesState();
+  const _Files({this.batchId,this.canManage=false});
+  final String? batchId;final bool canManage;
+  @override State<_Files> createState()=>_FilesState();
 }
 class _FilesState extends State<_Files> {
   Future<List<Map<String,dynamic>>> load()async{
-    final r=await StudyBoxBackend.client.from('files').select().eq('user_id',StudyBoxAuthService.currentUser!.id).order('created_at',ascending:false);
-    return (r as List).cast<Map<String,dynamic>>();
+    final db=StudyBoxBackend.client,uid=StudyBoxAuthService.currentUser!.id;
+    final personal=(await db.from('files').select().eq('user_id',uid).order('created_at',ascending:false)).cast<Map<String,dynamic>>();
+    final shared=widget.batchId==null?<Map<String,dynamic>>[]:(await db.from('files').select().eq('batch_id',widget.batchId!).order('created_at',ascending:false)).cast<Map<String,dynamic>>();
+    final rows=<String,Map<String,dynamic>>{};
+    for(final r in [...personal,...shared]){rows[r['id'].toString()]=r;}
+    return rows.values.toList()..sort((a,b)=>b['created_at'].toString().compareTo(a['created_at'].toString()));
   }
   Future<void> upload()async{
-    final f=await FilePicker.pickFile();
-    if(f==null)return;
-    try{
-      final bytes=await f.readAsBytes();
-      final size=f.lengthSync()??await f.length()??bytes.length;
-      if(size>50*1024*1024){
-        if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('الحد الأقصى 50 ميجابايت')));
-        return;
-      }
-      final uid=StudyBoxAuthService.currentUser!.id;
-      final path='$uid/${DateTime.now().microsecondsSinceEpoch}_${f.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'),'_')}';
-      final mimeType = _mimeTypeForName(f.name);
-      await StudyBoxBackend.client.storage.from('study-box-files').uploadBinary(path,bytes,fileOptions:FileOptions(contentType:mimeType));
-      await StudyBoxBackend.client.from('files').insert({'user_id':uid,'file_name':f.name,'object_path':path,'mime_type':mimeType,'size_bytes':size});
-      if(mounted)setState((){});
-    }catch(e){
-      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('فشل رفع الملف: $e')));
+    bool share=false;final subject=TextEditingController();
+    if(widget.canManage&&widget.batchId!=null){
+      final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(c,u)=>AlertDialog(title:const Text('رفع ملف دراسي'),content:Column(mainAxisSize:MainAxisSize.min,children:[
+        SwitchListTile(value:share,title:const Text('مشاركة الملف مع الدفعة'),onChanged:(v)=>u(()=>share=v)),
+        if(share)TextField(controller:subject,decoration:const InputDecoration(labelText:'المادة المرتبطة بالملف')),
+      ]),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('إلغاء')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('متابعة'))])));
+      if(ok!=true){subject.dispose();return;}
     }
+    final f=await FilePicker.pickFile();
+    if(f==null){subject.dispose();return;}
+    try{
+      final bytes=await f.readAsBytes();final size=f.lengthSync()??await f.length()??bytes.length;
+      if(size>50*1024*1024)throw Exception('الحد الأقصى 50 ميجابايت');
+      final uid=StudyBoxAuthService.currentUser!.id;
+      final path=uid+'/'+DateTime.now().microsecondsSinceEpoch.toString()+'_'+f.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'),'_');
+      final mimeType=_mimeTypeForName(f.name);
+      await StudyBoxBackend.client.storage.from('study-box-files').uploadBinary(path,bytes,fileOptions:FileOptions(contentType:mimeType));
+      await StudyBoxBackend.client.from('files').insert({'user_id':uid,'file_name':f.name,'object_path':path,'mime_type':mimeType,'size_bytes':size,'batch_id':share?widget.batchId:null,'subject':share?subject.text.trim():null});
+      if(mounted)setState((){});
+    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('فشل رفع الملف: '+e.toString())));}
+    finally{subject.dispose();}
   }
   Future<void> open(Map<String,dynamic> row)async{
-    final url=await StudyBoxBackend.client.storage.from('study-box-files').createSignedUrl(row['object_path'].toString(),300);
-    if(!mounted)return;await showDialog<void>(context:context,builder:(c)=>AlertDialog(title:Text(row['file_name'].toString()),content:SelectableText(url),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('إغلاق'))]));
+    try{final url=await StudyBoxBackend.client.storage.from('study-box-files').createSignedUrl(row['object_path'].toString(),300);if(!mounted)return;await showDialog<void>(context:context,builder:(c)=>AlertDialog(title:Text(row['file_name'].toString()),content:SelectableText(url),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('إغلاق'))]));}
+    catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر فتح الملف: '+e.toString())));}
   }
   Future<void> remove(Map<String,dynamic> row)async{
-    await StudyBoxBackend.client.storage.from('study-box-files').remove([row['object_path'].toString()]);
-    await StudyBoxBackend.client.from('files').delete().eq('id',row['id']);if(mounted)setState((){});
+    try{await StudyBoxBackend.client.storage.from('study-box-files').remove([row['object_path'].toString()]);await StudyBoxBackend.client.from('files').delete().eq('id',row['id']);if(mounted)setState((){});}
+    catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر حذف الملف: '+e.toString())));}
   }
   @override Widget build(BuildContext context)=>Scaffold(body:FutureBuilder<List<Map<String,dynamic>>>(future:load(),builder:(c,s){
     if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
-    if(s.hasError)return Center(child:Text('تعذر تحميل الملفات: ${s.error}'));
-    final rows=s.data??[];if(rows.isEmpty)return Center(child:FilledButton.icon(onPressed:upload,icon:const Icon(Icons.upload),label:const Text('رفع أول ملف')));
-    return ListView.builder(itemCount:rows.length,itemBuilder:(c,i){final r=rows[i];return ListTile(leading:const Icon(Icons.insert_drive_file),title:Text(r['file_name'].toString()),subtitle:Text('${((r['size_bytes'] as num?)??0)/1024} KB'),onTap:()=>open(r),trailing:IconButton(icon:const Icon(Icons.delete_outline),onPressed:()=>remove(r)));});
+    if(s.hasError)return Center(child:Text('تعذر تحميل الملفات: '+s.error.toString()));
+    final rows=s.data??[];
+    if(rows.isEmpty)return Center(child:FilledButton.icon(onPressed:upload,icon:const Icon(Icons.upload),label:const Text('رفع أول ملف')));
+    return ListView.builder(padding:const EdgeInsets.only(bottom:80),itemCount:rows.length,itemBuilder:(c,i){final r=rows[i];final shared=r['batch_id']!=null;return ListTile(leading:CircleAvatar(child:Icon(shared?Icons.menu_book_outlined:Icons.insert_drive_file_outlined)),title:Text(r['file_name'].toString()),subtitle:Text((r['subject']?.toString().isNotEmpty==true?r['subject'].toString()+' • ':'')+(((r['size_bytes'] as num?)??0)/1024).toStringAsFixed(0)+' KB'+(shared?' • ملف الدفعة':' • ملف شخصي')),onTap:()=>open(r),trailing:r['user_id']==StudyBoxAuthService.currentUser!.id?IconButton(icon:const Icon(Icons.delete_outline),onPressed:()=>remove(r)):null);});
   }),floatingActionButton:FloatingActionButton.extended(onPressed:upload,icon:const Icon(Icons.upload),label:const Text('رفع ملف')));
 }
