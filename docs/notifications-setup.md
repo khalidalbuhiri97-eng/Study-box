@@ -4,11 +4,23 @@ The database queue and the `notification-worker` Edge Function are deployed. Com
 
 ## 1. Firebase Android app
 
-1. Create or select a Firebase project.
-2. Add an Android app using the exact applicationId in `android/app/build.gradle.kts`.
-3. Download `google-services.json` and place it at `android/app/google-services.json`.
-4. Enable Firebase Cloud Messaging.
-5. In Firebase Project Settings > Service accounts, generate a private service-account JSON key.
+1. Create a dedicated Firebase project for Box (do not use the existing Zulip Firebase project).
+2. Add an Android app using the exact applicationId `com.zulipmobile` from `android/app/build.gradle.kts`.
+3. Copy the Firebase Android app's API key, App ID, sender ID, and project ID.
+4. Enable the Firebase Cloud Messaging API for the project.
+5. In Firebase Project Settings > Service accounts, generate a private service-account JSON key. The service account must belong to the same Firebase project used by the Android app.
+
+The Box client initializes a separate named Firebase app using Dart compile-time values. This keeps the existing Zulip messaging notification configuration unchanged. Build with:
+
+```sh
+flutter build apk --release \\
+  --dart-define=BOX_FIREBASE_API_KEY=YOUR_API_KEY \\
+  --dart-define=BOX_FIREBASE_APP_ID=YOUR_ANDROID_APP_ID \\
+  --dart-define=BOX_FIREBASE_SENDER_ID=YOUR_SENDER_ID \\
+  --dart-define=BOX_FIREBASE_PROJECT_ID=YOUR_PROJECT_ID
+```
+
+Do not commit Firebase service-account credentials. The public Firebase app identifiers above are not private keys.
 
 Do not commit the service-account JSON to Git.
 
@@ -56,7 +68,7 @@ select cron.schedule(
 
 ## 4. Device registration
 
-The mobile client must initialize Firebase Messaging, request Android notification permission, obtain the FCM token, and upsert it into `public.device_tokens` for the signed-in user. It must refresh the row when FCM rotates the token and set `revoked_at` on sign-out. This client integration requires the Firebase Android configuration from step 1.
+The Android client initializes the dedicated Box Firebase app, requests notification permission, obtains the FCM token, and upserts it into `public.device_tokens` for the signed-in user. It refreshes the row when FCM rotates the token and sets `revoked_at` on sign-out. iOS delivery is not enabled in this phase.
 
 ## 5. Behavior
 
