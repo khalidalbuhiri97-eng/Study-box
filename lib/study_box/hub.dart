@@ -766,9 +766,8 @@ class _FilesState extends State<_Files> {
     final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(c,u)=>AlertDialog(
       title:const Text('إضافة محتوى للمكتبة'),
       content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
-        if(widget.canManage&&widget.batchId!=null)SwitchListTile(value:share,title:const Text('النشر في مكتبة المساحة'),subtitle:const Text('سيظهر المحتوى لأعضاء هذه المساحة'),onChanged:(v)=>u(()=>share=v)),
-        if(widget.canPublishPublic)SwitchListTile(value:publishPublic,title:const Text('النشر في المكتبة العامة'),subtitle:const Text('متاح لجميع مستخدمي Box المسجلين'),onChanged:(v)=>u(()=>publishPublic=v)),
-        if(share&&publishPublic)const Text('اختر وجهة نشر واحدة فقط',style:TextStyle(color:Colors.orange)), 
+        if(widget.canManage&&widget.batchId!=null)SwitchListTile(value:share,title:const Text('النشر في مكتبة المساحة'),subtitle:const Text('سيظهر المحتوى لأعضاء هذه المساحة'),onChanged:(v)=>u(()=>{share=v,publishPublic=false})),
+        if(widget.canPublishPublic)SwitchListTile(value:publishPublic,title:const Text('النشر في المكتبة العامة'),subtitle:const Text('متاح لجميع مستخدمي Box المسجلين'),onChanged:(v)=>u(()=>{publishPublic=v,share=false})), 
         DropdownButtonFormField<String>(value:selectedCategory,decoration:const InputDecoration(labelText:'نوع المحتوى'),items:const[
           DropdownMenuItem(value:'lecture',child:Text('محاضرة')),
           DropdownMenuItem(value:'summary',child:Text('ملخص')),
