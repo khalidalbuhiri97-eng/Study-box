@@ -30,12 +30,13 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
-      - name: Use existing Box image from assets/images
+      - name: Use the latest Box image from assets/images
         run: |
-          test -f assets/images/1796740358221.jpg
+          IMAGE="$(find assets/images -maxdepth 1 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \\) | sort | tail -n 1)"
+          test -n "$IMAGE"
           mkdir -p android/app/src/main/res/drawable-nodpi
-          rm -f android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.webp
-          cp assets/images/1796740358221.jpg android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.jpg
+          rm -f android/app/src/main/res/drawable-nodpi/box_launcher_image.*
+          cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_image.png
 
       - name: Build release APK
         run: >-
