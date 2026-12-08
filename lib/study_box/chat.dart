@@ -11,9 +11,9 @@ class BoxChatPage extends StatefulWidget {
 class _BoxChatPageState extends State<BoxChatPage>{
   final db=StudyBoxBackend.client,search=TextEditingController();
   List<Map<String,dynamic>> rows=[];
-  bool loading=true;String? error;
-  @override void initState(){super.initState();load();}
-  @override void dispose(){search.dispose();super.dispose();}
+  bool loading=true;String? error;RealtimeChannel? channel;
+  @override void initState(){super.initState();load();channel=db.channel('box-conversation-list-'+db.auth.currentUser!.id).onPostgresChanges(event:PostgresChangeEvent.all,schema:'public',table:'box_conversations',callback:(_)=>load()).subscribe();}
+  @override void dispose(){channel?.unsubscribe();search.dispose();super.dispose();}
   Future<void> load()async{
     setState(()=>loading=true);
     try{
