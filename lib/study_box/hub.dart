@@ -524,13 +524,13 @@ class _StudentDashboardState extends State<_StudentDashboard>{
       Row(children:[
         Expanded(child:_quickPortalCard(context,'الجدول والمواعيد','مواعيد اليوم',Icons.calendar_month_rounded,()=>{})),
         const SizedBox(width:9),
-        Expanded(child:_quickPortalCard(context,'المكتبة','محاضرات وملخصات وصور وملفات',Icons.local_library_rounded,()=>{})),
+        Expanded(child:_quickPortalCard(context,'المكتبة','محاضرات وملخصات وصور وملفات',Icons.local_library_rounded,widget.onLibrary)),
       ]),
       const SizedBox(height:9),
       Row(children:[
-        Expanded(child:_quickPortalCard(context,'المواعيد القادمة',exams.isEmpty?'لا توجد اختبارات':exams.length.toString()+' اختبارات',Icons.event_available_rounded,()=>{})),
+        Expanded(child:_quickPortalCard(context,'المواعيد القادمة',exams.isEmpty?'لا توجد مواعيد':exams.length.toString()+' مواعيد',Icons.event_available_rounded,widget.onSchedule)),
         const SizedBox(width:9),
-        Expanded(child:_quickPortalCard(context,'إدارة المساحة',widget.canManage?'إدارة المحتوى':'معلومات المساحة',Icons.badge_outlined,()=>{})),
+        Expanded(child:_quickPortalCard(context,'المحادثات','ابدأ محادثة أو مجموعة',Icons.forum_outlined,widget.onChats)),
       ]),
       const SizedBox(height:20),Row(children:[Expanded(child:_sectionTitle(context,'إعلانات الدفعة',Icons.campaign_outlined)),if(widget.canManage&&widget.batchId!=null)IconButton(tooltip:'إضافة إعلان',onPressed:addAnnouncement,icon:const Icon(Icons.add_circle_outline))]),
       if(ann.isEmpty)emptyCard('لا توجد إعلانات جديدة حالياً') else ...ann.map((a)=>Card(elevation:0,child:ListTile(leading:Icon(a['is_urgent']==true?Icons.priority_high:Icons.campaign_outlined,color:a['is_urgent']==true?Colors.red:null),title:Text(a['title'].toString(),style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text(a['body']?.toString()??''),onTap:widget.canManage?()=>editAnnouncement(a):null))),
@@ -661,7 +661,7 @@ class _BoxAdminPageState extends State<_BoxAdminPage>{
   @override void initState(){super.initState();future=load();}
   Future<List<Map<String,dynamic>>> load()async{final r=await StudyBoxBackend.client.from('student_batches').select().order('created_at',ascending:false);return (r as List).cast<Map<String,dynamic>>();}
   Future<void> createBatch()async{final n=TextEditingController(),dpt=TextEditingController(),cohort=TextEditingController();final ok=await showDialog<bool>(context:context,builder:(d)=>AlertDialog(title:const Text('إنشاء دفعة دراسية'),content:Column(mainAxisSize:MainAxisSize.min,children:[TextField(controller:n,decoration:const InputDecoration(labelText:'اسم الدفعة')),TextField(controller:dpt,decoration:const InputDecoration(labelText:'التخصص')),TextField(controller:cohort,decoration:const InputDecoration(labelText:'السنة / المستوى'))]),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('إلغاء')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('إنشاء'))]));if(ok==true&&n.text.trim().isNotEmpty){try{final b=await StudyBoxBackend.client.from('student_batches').insert({'name':n.text.trim(),'department':dpt.text.trim(),'cohort':cohort.text.trim()}).select().single();await StudyBoxBackend.client.from('student_batch_members').insert({'batch_id':b['id'],'user_id':StudyBoxAuthService.currentUser!.id,'member_role':'representative'});setState(()=>future=load());}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر إنشاء الدفعة: '+e.toString())));}}n.dispose();dpt.dispose();cohort.dispose();}
-  Future<void> addMember(String batchId)async{final u=TextEditingController(text:'@');String role='student',selected='';List<Map<String,dynamic>> matches=[];await showDialog<void>(context:context,builder:(d)=>StatefulBuilder(builder:(c,setD)=>AlertDialog(title:const Text('إضافة طالب أو مندوب'),content:Column(mainAxisSize:MainAxisSize.min,children:[
+  Future<void> addMember(String batchId)async{final u=TextEditingController(text:'@');String role='student',selected='';List<Map<String,dynamic>> matches=[];await showDialog<void>(context:context,builder:(d)=>StatefulBuilder(builder:(c,setD)=>AlertDialog(title:const Text('إضافة عضو أو مندوب'),content:Column(mainAxisSize:MainAxisSize.min,children:[
     TextField(controller:u,decoration:const InputDecoration(labelText:'اسم المستخدم @')),
     DropdownButtonFormField<String>(value:role,decoration:const InputDecoration(labelText:'الدور'),items:const [DropdownMenuItem(value:'student',child:Text('طالب')),DropdownMenuItem(value:'representative',child:Text('مندوب دفعة'))],onChanged:(v)=>setD(()=>role=v??'student')),
     TextButton.icon(onPressed:()async{final r=await StudyBoxBackend.client.rpc('search_profiles_by_username',params:{'search_prefix':u.text.trim().toLowerCase()});setD(()=>matches=(r as List).cast<Map<String,dynamic>>());},icon:const Icon(Icons.search),label:const Text('بحث')),
@@ -782,7 +782,7 @@ class _FilesState extends State<_Files> {
       actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('إلغاء')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('اختيار الملف'))],
     )));
     if(ok!=true){course.dispose();subject.dispose();return;}
-    if(share&&course.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('أدخل اسم المقرر قبل النشر في مكتبة الدفعة')));course.dispose();subject.dispose();return;}
+    if(share&&course.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('أدخل اسم المقرر قبل النشر في مكتبة المساحة')));course.dispose();subject.dispose();return;}
     final f=await FilePicker.pickFile();
     if(f==null){course.dispose();subject.dispose();return;}
     try{
