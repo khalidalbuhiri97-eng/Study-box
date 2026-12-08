@@ -8,6 +8,7 @@ import '../api/model/model.dart';
 import '../generated/l10n/zulip_localizations.dart';
 import '../model/narrow.dart';
 import 'about_zulip.dart';
+import '../study_box/hub.dart';
 import 'action_sheet.dart';
 import 'actions.dart';
 import 'app.dart';
@@ -418,6 +419,17 @@ class _MainMenu extends StatelessWidget {
       const _SettingsButton(),
       // TODO(#661): Notifications
       // const SizedBox(height: 8),
+      ListTile(
+        leading: const Icon(Icons.school_outlined),
+        title: const Text('Box: الخدمات الشخصية'),
+        subtitle: const Text('المهام والتقويم والاختبارات والتنبيهات والملفات'),
+        onTap: () {
+          final navigator = Navigator.of(context);
+          navigator.pop();
+          navigator.push(MaterialPageRoute<void>(
+            builder: (_) => const StudyBoxHubPage()));
+        },
+      ),
       const _AboutZulipButton(),
       // TODO(#1095): VersionInfo
     ];

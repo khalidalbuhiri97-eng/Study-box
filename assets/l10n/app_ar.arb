@@ -19,7 +19,7 @@
   },
   "aboutPageAppVersion": "نسخة التطبيق",
   "aboutPageOpenSourceLicenses": "10.0.151.1",
-  "aboutPageTitle": "عن زوليب",
+  "aboutPageTitle": "حول Box",
   "chooseAccountPageTitle": "اختر حساب",
   "settingsPageTitle": "الإعدادات",
   "switchAccountButtonTooltip": "تبديل الحساب",
@@ -31,5 +31,6 @@
   "wildcardMentionStream": "الدفق",
   "wildcardMentionStreamDescription": "إخطار الدفق",
   "wildcardMentionTopic": "الموضوع",
-  "wildcardMentionTopicDescription": "إخطار الموضوع"
+  "wildcardMentionTopicDescription": "إخطار الموضوع",
+  "zulipAppTitle": "Box"
 }
