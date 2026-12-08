@@ -4,6 +4,28 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'backend.dart';
 import 'auth_service.dart';
 
+String _mimeTypeForName(String name) {
+  final extension = name.split('.').last.toLowerCase();
+  return switch (extension) {
+    'pdf' => 'application/pdf',
+    'png' => 'image/png',
+    'jpg' || 'jpeg' => 'image/jpeg',
+    'webp' => 'image/webp',
+    'gif' => 'image/gif',
+    'txt' => 'text/plain',
+    'csv' => 'text/csv',
+    'doc' => 'application/msword',
+    'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'xls' => 'application/vnd.ms-excel',
+    'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'ppt' => 'application/vnd.ms-powerpoint',
+    'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'mp3' => 'audio/mpeg',
+    'mp4' => 'video/mp4',
+    _ => 'application/octet-stream',
+  };
+}
+
 class StudyBoxHubPage extends StatefulWidget {
   const StudyBoxHubPage({super.key});
   @override State<StudyBoxHubPage> createState() => _StudyBoxHubPageState();
@@ -22,18 +44,40 @@ class _SignInPage extends StatefulWidget {
   @override State<_SignInPage> createState() => _SignInPageState();
 }
 class _SignInPageState extends State<_SignInPage> {
-  final email=TextEditingController(), password=TextEditingController(), name=TextEditingController();
+  final email=TextEditingController(), password=TextEditingController(), name=TextEditingController(), username=TextEditingController();
   bool signup=false, busy=false; String? message;
-  @override void dispose(){email.dispose();password.dispose();name.dispose();super.dispose();}
+  @override void dispose(){email.dispose();password.dispose();name.dispose();username.dispose();super.dispose();}
   Future<void> submit() async {
-    setState(()=>busy=true); message=null;
+    final normalizedUsername = username.text.trim().toLowerCase();
+    if (signup && !RegExp(r'^@[a-z][a-z0-9_]{2,29}$').hasMatch(normalizedUsername)) {
+      setState(() => message = 'اسم المستخدم يجب أن يبدأ بـ @ ويتكون من 3 إلى 30 حرفاً إنجليزياً أو رقماً أو _');
+      return;
+    }
+    if (email.text.trim().isEmpty || password.text.isEmpty) {
+      setState(() => message = 'أدخل البريد الإلكتروني وكلمة المرور');
+      return;
+    }
+    setState(() { busy = true; message = null; });
     try {
-      if(signup){
-        final r=await StudyBoxAuthService.signUp(email:email.text,password:password.text,displayName:name.text);
-        if(r.session==null) message='تم إنشاء الحساب. تحقق من بريدك ثم سجّل الدخول.';
-      } else { await StudyBoxAuthService.signIn(email:email.text,password:password.text); }
-    } on AuthException catch(e){message=e.message;} catch(e){message='تعذر إكمال العملية: $e';}
-    if(mounted)setState(()=>busy=false);
+      if (signup) {
+        final result = await StudyBoxAuthService.signUp(
+          email: email.text,
+          password: password.text,
+          displayName: name.text,
+          username: normalizedUsername,
+        );
+        if (result.session == null) {
+          message = 'تم إنشاء الحساب. تحقق من بريدك ثم سجّل الدخول.';
+        }
+      } else {
+        await StudyBoxAuthService.signIn(email: email.text, password: password.text);
+      }
+    } on AuthException catch (error) {
+      message = error.message;
+    } catch (error) {
+      message = 'تعذر إكمال العملية: $error';
+    }
+    if (mounted) setState(() => busy = false);
   }
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:const Text('Box')),
@@ -42,6 +86,7 @@ class _SignInPageState extends State<_SignInPage> {
         const Icon(Icons.school_outlined,size:64),const SizedBox(height:16),
         Text(signup?'إنشاء حساب':'تسجيل الدخول',textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineSmall),
         if(signup) TextField(controller:name,decoration:const InputDecoration(labelText:'الاسم')),
+        if(signup) TextField(controller:username,autocorrect:false,decoration:const InputDecoration(labelText:'اسم المستخدم الفريد',hintText:'@username',helperText:'يبدأ بـ @، أحرف إنجليزية وأرقام وشرطة سفلية')),
         TextField(controller:email,keyboardType:TextInputType.emailAddress,decoration:const InputDecoration(labelText:'البريد الإلكتروني')),
         TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'كلمة المرور')),
         if(message!=null) Text(message!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
@@ -66,12 +111,13 @@ class _ModulesPageState extends State<_ModulesPage> {
     } catch (_) {}
   }
   Future<void> _createAccount() async {
-    final email=TextEditingController(), password=TextEditingController(), display=TextEditingController();
+    final email=TextEditingController(), password=TextEditingController(), display=TextEditingController(), username=TextEditingController();
     String role='user';
     final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(c,update)=>AlertDialog(
       title:const Text('إنشاء حساب بواسطة المدير'),
       content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
         TextField(controller:display,decoration:const InputDecoration(labelText:'الاسم')),
+        TextField(controller:username,autocorrect:false,decoration:const InputDecoration(labelText:'اسم المستخدم',hintText:'@username')),
         TextField(controller:email,keyboardType:TextInputType.emailAddress,decoration:const InputDecoration(labelText:'البريد الإلكتروني')),
         TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'كلمة مرور (12 حرفاً على الأقل)')),
         DropdownButtonFormField<String>(value:role,decoration:const InputDecoration(labelText:'الصلاحية'),
@@ -82,15 +128,15 @@ class _ModulesPageState extends State<_ModulesPage> {
     )));
     if(ok==true){
       try{
-        await StudyBoxAuthService.provisionAccount(email:email.text,password:password.text,displayName:display.text,role:role);
+        await StudyBoxAuthService.provisionAccount(email:email.text,password:password.text,displayName:display.text,username:username.text,role:role);
         if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('تم إرسال طلب إنشاء الحساب')));
       }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر إنشاء الحساب: $e')));}
     }
-    email.dispose();password.dispose();display.dispose();
+    email.dispose();password.dispose();display.dispose();username.dispose();
   }
   String get title=>const ['المهام','التقويم والمواعيد','الاختبارات','التنبيهات','الملفات'][module.index];
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:Text(title),actions:[if(_isAdmin) IconButton(tooltip:'إدارة الحسابات',icon:const Icon(Icons.admin_panel_settings_outlined),onPressed:_createAccount),IconButton(tooltip:'تسجيل الخروج',icon:const Icon(Icons.logout),onPressed:()=>StudyBoxAuthService.signOut())]),
+    appBar:AppBar(title:Text(title),actions:[if(_isAdmin) IconButton(tooltip:'إدارة الحسابات',icon:const Icon(Icons.admin_panel_settings_outlined),onPressed:_createAccount),IconButton(tooltip:'تسجيل الخروج',icon:const Icon(Icons.logout),onPressed:()async{await StudyBoxAuthService.signOut();})]),
     body:module==_Module.files?const _Files():_Records(module:module),
     bottomNavigationBar:NavigationBar(selectedIndex:module.index,onDestinationSelected:(i)=>setState(()=>module=_Module.values[i]),destinations:const[
       NavigationDestination(icon:Icon(Icons.checklist),label:'المهام'),
@@ -136,7 +182,7 @@ class _RecordsState extends State<_Records> {
       if(detail.text.trim().isNotEmpty)payload[widget.module==_Module.alerts?'body':widget.module==_Module.exams?'notes':'description']=detail.text.trim();
       if(widget.module==_Module.tasks)payload['priority']=priority;
       if(widget.module==_Module.exams&&subject.text.trim().isNotEmpty)payload['subject']=subject.text.trim();
-      if(widget.module==_Module.alerts)payload['channel']='in_app';
+      if(widget.module==_Module.alerts)payload['channel']='push';
       try{await StudyBoxBackend.client.from(table).insert(payload);if(mounted)setState((){});}
       catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر الحفظ: $e')));}
     }
@@ -193,8 +239,10 @@ class _FilesState extends State<_Files> {
       }
       final uid=StudyBoxAuthService.currentUser!.id;
       final path='$uid/${DateTime.now().microsecondsSinceEpoch}_${f.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'),'_')}';
-      await StudyBoxBackend.client.storage.from('study-box-files').uploadBinary(path,bytes,fileOptions:FileOptions(contentType:f.mimeType));
-      await StudyBoxBackend.client.from('files').insert({'user_id':uid,'file_name':f.name,'object_path':path,'mime_type':f.mimeType,'size_bytes':size});
+      final mimeType = _mimeTypeForName(f.name);
+      final mimeType = _mimeTypeForName(f.name);
+      await StudyBoxBackend.client.storage.from('study-box-files').uploadBinary(path,bytes,fileOptions:FileOptions(contentType:mimeType));
+      await StudyBoxBackend.client.from('files').insert({'user_id':uid,'file_name':f.name,'object_path':path,'mime_type':mimeType,'size_bytes':size});
       if(mounted)setState((){});
     }catch(e){
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('فشل رفع الملف: $e')));

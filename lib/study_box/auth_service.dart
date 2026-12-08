@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'backend.dart';
+import 'push_registration.dart';
 
 /// Supabase authentication helpers for Study-box accounts.
 ///
@@ -17,11 +18,15 @@ abstract final class StudyBoxAuthService {
     required String email,
     required String password,
     String? displayName,
+    required String username,
   }) {
     return _client.auth.signUp(
       email: email.trim(),
       password: password,
       data: {
+        'username': username.trim().toLowerCase().startsWith('@')
+            ? username.trim().toLowerCase()
+            : '@${username.trim().toLowerCase()}',
         if (displayName != null && displayName.trim().isNotEmpty)
           'name': displayName.trim(),
       },
@@ -38,12 +43,16 @@ abstract final class StudyBoxAuthService {
     );
   }
 
-  static Future<void> signOut() => _client.auth.signOut();
+  static Future<void> signOut() async {
+    await StudyBoxPushRegistration.revokeCurrentDevice();
+    await _client.auth.signOut();
+  }
 
   static Future<void> provisionAccount({
     required String email,
     required String password,
     String? displayName,
+    required String username,
     String role = 'user',
   }) async {
     await _client.functions.invoke(
@@ -52,6 +61,9 @@ abstract final class StudyBoxAuthService {
         'email': email.trim(),
         'password': password,
         'display_name': displayName,
+        'username': username.trim().toLowerCase().startsWith('@')
+            ? username.trim().toLowerCase()
+            : '@${username.trim().toLowerCase()}',
         'role': role,
       },
     );
