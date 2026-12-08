@@ -1,0 +1,28 @@
+{
+  "project_info": {
+    "project_number": "660279177343",
+    "project_id": "study-box-d1cbd",
+    "storage_bucket": "study-box-d1cbd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:660279177343:android:6144f26d0f8a3572f8cf4a",
+        "android_client_info": {
+          "package_name": "com.box.app"
+        }
+      },
+      "api_key": [
+        {
+          "current_key": "AIzaSyDA9lYdEoJyCsIn4jMnzy8w5LcVjAqRdQc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
