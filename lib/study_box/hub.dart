@@ -138,7 +138,7 @@ class _RecordsState extends State<_Records> {
       if(detail.text.trim().isNotEmpty)payload[widget.module==_Module.alerts?'body':widget.module==_Module.exams?'notes':'description']=detail.text.trim();
       if(widget.module==_Module.tasks)payload['priority']=priority;
       if(widget.module==_Module.exams&&subject.text.trim().isNotEmpty)payload['subject']=subject.text.trim();
-      if(widget.module==_Module.alerts)payload['channel']='in_app';
+      if(widget.module==_Module.alerts)payload['channel']='push';
       try{await StudyBoxBackend.client.from(table).insert(payload);if(mounted)setState((){});}
       catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر الحفظ: $e')));}
     }
