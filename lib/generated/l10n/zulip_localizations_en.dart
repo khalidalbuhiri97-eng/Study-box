@@ -14,7 +14,7 @@ class ZulipLocalizationsEn extends ZulipLocalizations {
   ZulipLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get aboutPageTitle => 'حول Box';
+  String get aboutPageTitle => 'About Box';
 
   @override
   String get aboutPageAppVersion => 'App version';
