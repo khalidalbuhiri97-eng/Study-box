@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -19,7 +21,7 @@ import 'notifications/ios_service.dart';
 Future<void> main() async {
   mainInit();
   await StudyBoxBackend.initialize();
-  StudyBoxPushRegistration.start();
+  unawaited(StudyBoxPushRegistration.start());
   runApp(const ZulipApp());
 }
 
