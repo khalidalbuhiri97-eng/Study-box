@@ -22,6 +22,13 @@ flutter build apk --release \\
 
 Do not commit Firebase service-account credentials. The public Firebase app identifiers above are not private keys.
 
+For GitHub Actions APK builds, add these repository Actions secrets so the generated APK is configured automatically:
+
+- `BOX_FIREBASE_API_KEY`
+- `BOX_FIREBASE_APP_ID`
+- `BOX_FIREBASE_SENDER_ID`
+- `BOX_FIREBASE_PROJECT_ID`
+
 Do not commit the service-account JSON to Git.
 
 ## 2. Supabase Edge Function secret
