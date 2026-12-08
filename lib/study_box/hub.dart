@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'backend.dart';
 import 'auth_service.dart';
 import 'chat.dart';
@@ -798,7 +799,7 @@ class _FilesState extends State<_Files> {
     finally{course.dispose();subject.dispose();}
   }
   Future<void> open(Map<String,dynamic> row)async{
-    try{final url=await StudyBoxBackend.client.storage.from('study-box-files').createSignedUrl(row['object_path'].toString(),300);if(!mounted)return;await showDialog<void>(context:context,builder:(c)=>AlertDialog(title:Text(row['subject']?.toString().isNotEmpty==true?row['subject'].toString():row['file_name'].toString()),content:SelectableText(url),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('إغلاق'))]));}
+    try{final url=await StudyBoxBackend.client.storage.from('study-box-files').createSignedUrl(row['object_path'].toString(),300);final opened=await launchUrl(Uri.parse(url),mode:LaunchMode.externalApplication);if(!opened&&mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('تعذر فتح الملف على هذا الجهاز')));}
     catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر فتح الملف: '+e.toString())));}
   }
   Future<void> remove(Map<String,dynamic> row)async{
