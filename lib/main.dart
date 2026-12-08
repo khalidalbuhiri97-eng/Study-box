@@ -17,11 +17,10 @@ import 'notifications/ios_service.dart';
 
 Future<void> main() async {
   mainInit();
-  await StudyBoxBackend.initialize();
-
-  // StudyBoxHubPage owns the single MaterialApp for Box, including its
-  // locale, theme, navigation and authentication routing.
-  runApp(const StudyBoxHubPage());
+  // Start backend initialization without blocking Flutter's first frame.
+  // The Box root shows a native progress state until initialization finishes.
+  final backendInitialization = StudyBoxBackend.initialize();
+  runApp(StudyBoxHubPage(backendInitialization: backendInitialization));
 }
 
 /// Everything [main] does short of [runApp].
