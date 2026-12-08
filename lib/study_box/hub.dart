@@ -42,20 +42,78 @@ class StudyBoxHubPage extends StatelessWidget {
       themeMode: mode,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF315C9B), brightness: Brightness.light),
-        scaffoldBackgroundColor: const Color(0xFFF5F8FC),
-        appBarTheme: const AppBarTheme(centerTitle: false, backgroundColor: Color(0xFF244783), foregroundColor: Colors.white, surfaceTintColor: Colors.transparent, elevation: 0),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF075BFF), brightness: Brightness.light).copyWith(
+          primary: const Color(0xFF075BFF),
+          secondary: const Color(0xFF08BCEB),
+          tertiary: const Color(0xFF762BFF),
+          surface: const Color(0xFFF9FAFF),
+        ),
+        scaffoldBackgroundColor: const Color(0xFFF0F4FF),
+        appBarTheme: const AppBarTheme(
+          centerTitle: false,
+          backgroundColor: Color(0xFFF7F9FF),
+          foregroundColor: Color(0xFF101B3B),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+        ),
+        cardTheme: CardThemeData(
+          color: Colors.white.withValues(alpha: 0.94),
+          elevation: 2,
+          shadowColor: const Color(0xFF355DCC).withValues(alpha: 0.10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: const BorderSide(color: Color(0xFFDCE5FF)),
+          ),
+          margin: EdgeInsets.zero,
+        ),
+        navigationBarTheme: NavigationBarThemeData(
+          backgroundColor: Colors.white,
+          indicatorColor: const Color(0xFFE3EBFF),
+          elevation: 8,
+          labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+            fontSize: 11,
+            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w500,
+            color: states.contains(WidgetState.selected) ? const Color(0xFF075BFF) : const Color(0xFF626D91),
+          )),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: const Color(0xFF075BFF),
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            textStyle: const TextStyle(fontWeight: FontWeight.w800),
+            elevation: 2,
+          ),
+        ),
         inputDecorationTheme: InputDecorationTheme(
-          filled: true, fillColor: const Color(0xFFF0F4FA),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFE0E8F2))),
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFF315C9B), width: 1.5)),
+          filled: true,
+          fillColor: const Color(0xFFF3F6FF),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: const BorderSide(color: Color(0xFFCBD6FA), width: 1.2)),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: const BorderSide(color: Color(0xFF075BFF), width: 1.8)),
+          labelStyle: const TextStyle(color: Color(0xFF59658E), fontWeight: FontWeight.w600),
+        ),
+        dividerTheme: const DividerThemeData(color: Color(0xFFDCE5FF), thickness: 1),
+        snackBarTheme: SnackBarThemeData(
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
       ),
       darkTheme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6E9ED8), brightness: Brightness.dark),
-        inputDecorationTheme: InputDecorationTheme(border: OutlineInputBorder(borderRadius: BorderRadius.circular(16))),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF3B82FF), brightness: Brightness.dark),
+        scaffoldBackgroundColor: const Color(0xFF0C1228),
+        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFF111B39), foregroundColor: Colors.white),
+        cardTheme: CardThemeData(
+          color: const Color(0xFF172344),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: const BorderSide(color: Color(0xFF2B3D69))),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: const Color(0xFF111B39),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(20)),
+        ),
       ),
       home: FutureBuilder<void>(
         future: backendInitialization,
@@ -198,7 +256,20 @@ class _SignInPageState extends State<_SignInPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
+    body: DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFDBE8FF), Color(0xFFF9FAFF), Color(0xFFE4DFFF)],
+        ),
+      ),
+      child: Stack(
+        children: [
+          const Positioned(top: -100, left: -80, child: _BrandOrb(size: 250, color: Color(0xFF087BFF))),
+          const Positioned(top: 120, right: -105, child: _BrandOrb(size: 230, color: Color(0xFF55CFFF))),
+          const Positioned(bottom: -130, left: -70, child: _BrandOrb(size: 270, color: Color(0xFF762BFF))),
+          SafeArea(
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 460),
@@ -209,10 +280,11 @@ class _SignInPageState extends State<_SignInPage> {
               const SizedBox(height: 12),
               Center(
                 child: Container(
-                  width: 76,
-                  height: 76,
+                  width: 104,
+                  height: 104,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(color: const Color(0xFF9AB9FF), width: 1.5),
                     boxShadow: [
                       BoxShadow(
                         color: const Color(0xFF5756D8).withValues(alpha: 0.20),
@@ -229,14 +301,14 @@ class _SignInPageState extends State<_SignInPage> {
               const Text(
                 'Box',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: 0.3),
+                style: TextStyle(fontSize: 38, fontWeight: FontWeight.w900, letterSpacing: 0.3),
               ),
               const SizedBox(height: 7),
               Text(
                 'مساحتك للتواصل والتنظيم في مكان واحد',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: const Color(0xFF73768A),
+                  color: const Color(0xFF56648F),
                 ),
               ),
               const SizedBox(height: 20),
@@ -244,24 +316,24 @@ class _SignInPageState extends State<_SignInPage> {
                 elevation: 0,
                 color: Colors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(26),
-                  side: const BorderSide(color: Color(0xFFE9EAF2)),
+                  borderRadius: BorderRadius.circular(34),
+                  side: const BorderSide(color: Color(0xFFFFFFFF), width: 1.6),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
                         signup ? 'إنشاء حساب جديد' : 'مرحباً بعودتك',
                         textAlign: TextAlign.right,
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                        style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         signup ? 'أنشئ حسابك وابدأ باستخدام Box' : 'سجّل الدخول للمتابعة إلى حسابك',
                         textAlign: TextAlign.right,
-                        style: const TextStyle(color: Color(0xFF777A8D)),
+                        style: const TextStyle(color: Color(0xFF59658E), fontSize: 15),
                       ),
                       const SizedBox(height: 22),
                       if (signup) ...[
@@ -334,13 +406,13 @@ class _SignInPageState extends State<_SignInPage> {
                       ],
                       const SizedBox(height: 18),
                       SizedBox(
-                        height: 54,
+                        height: 62,
                         child: FilledButton(
                           onPressed: busy ? null : submit,
                           child: busy
                             ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
                             : Text(signup ? 'إنشاء الحساب' : 'تسجيل الدخول',
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -359,11 +431,31 @@ class _SignInPageState extends State<_SignInPage> {
               const Text(
                 'Box • تواصل، مهام، مواعيد وملفات',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: Color(0xFF9295A7)),
+                style: TextStyle(fontSize: 13, color: Color(0xFF59658E)),
               ),
             ],
           ),
         ),
+      ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _BrandOrb extends StatelessWidget {
+  const _BrandOrb({required this.size, required this.color});
+  final double size;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(colors: [color.withValues(alpha: 0.28), color.withValues(alpha: 0.0)]),
       ),
     ),
   );
