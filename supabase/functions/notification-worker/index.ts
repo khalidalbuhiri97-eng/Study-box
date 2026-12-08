@@ -3,7 +3,7 @@ import { SignJWT, importPKCS8 } from "https://esm.sh/jose@5.9.6";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-worker-secret",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
@@ -45,6 +45,10 @@ async function getFcmAccessToken(account: Record<string, string>) {
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  const workerSecret = Deno.env.get("NOTIFICATION_WORKER_SECRET");
+  if (!workerSecret || req.headers.get("x-worker-secret") !== workerSecret) {
+    return json({ error: "Unauthorized worker request" }, 401);
+  }
 
   const url = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
