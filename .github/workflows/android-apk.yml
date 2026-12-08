@@ -34,6 +34,7 @@ jobs:
         run: |
           test -f assets/images/1796740358221.jpg
           mkdir -p android/app/src/main/res/drawable-nodpi
+          rm -f android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.webp
           cp assets/images/1796740358221.jpg android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.jpg
 
       - name: Build release APK
