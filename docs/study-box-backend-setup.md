@@ -1,8 +1,9 @@
-# Study-box backend connection
+# Box backend connection
 
 ## Supabase project
 
-- Project: Study-box
+- Product: Box
+- Supabase project display name: Study-box (the app itself is branded Box)
 - Project reference: `laeslalwipuoxftspcir`
 - Region: `ap-south-1` (Mumbai)
 - API URL: `https://laeslalwipuoxftspcir.supabase.co`
@@ -24,10 +25,10 @@ flutter run \
 
 ## Database modules
 
-The first schema contains profiles, user roles, Zulip account links, tasks, calendar events, exams, alerts, device tokens, file metadata, and notification delivery history.
+The live schema contains profiles, user roles, Zulip account links, tasks, calendar events, exams, alerts, device tokens, file metadata, and notification delivery history.
 
 All ten public tables have RLS enabled. User data is scoped to the signed-in user; admin access is based on the protected `user_roles` table. New signups receive the `user` role automatically. Admin role assignment and account provisioning must be performed by a trusted server-side Edge Function, never by a client-side insert into `user_roles`.
 
 ## Current implementation boundary
 
-This commit initializes the Supabase client while preserving the existing Zulip messaging runtime. It does not yet replace Zulip authentication or implement the Study-box module screens. Zulip identity remains separate until the account-linking flow is implemented and tested.
+The Box workspace includes Supabase email/password registration and sign-in, protected administrator provisioning, and screens for tasks, calendar events, exams, alerts, and file storage. The original Zulip messaging runtime is preserved as a separate service. Messaging identity is not yet linked to Supabase identity; the `account_links` table is prepared for a future verified linking flow.
