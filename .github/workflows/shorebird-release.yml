@@ -1,0 +1,91 @@
+name: Shorebird Android Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/shorebird-release.yml'
+      - 'lib/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'android/**'
+
+permissions:
+  contents: read
+
+env:
+  SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+
+jobs:
+  release:
+    name: Build and publish Shorebird APK
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Shorebird
+        uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
+
+      - name: Verify Shorebird configuration
+        run: |
+          test -n "$SHOREBIRD_TOKEN"
+          test -f shorebird.yaml
+          grep -Eq '^app_id:[[:space:]]*[0-9a-fA-F-]+' shorebird.yaml
+          test -f assets/images/1796740358221.jpg
+
+      - name: Prepare the current Box launcher image
+        run: |
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          rm -f android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.webp
+          cp assets/images/1796740358221.jpg android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.jpg
+
+      - name: Build Shorebird release APK (retry transient Maven throttling)
+        run: |
+          for attempt in 1 2 3; do
+            echo "Shorebird release attempt $attempt of 3"
+            if shorebird release android --artifact apk; then
+              exit 0
+            fi
+            status=$?
+            if [ "$attempt" -eq 3 ]; then
+              exit "$status"
+            fi
+            echo "Build failed; waiting before retry in case Maven Central is throttling requests."
+            sleep $((attempt * 45))
+          done
+          exit 1
+
+      - name: Verify APK and Android package
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          test -s "$APK"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME}}"
+          AAPT="$(find "$SDK_ROOT/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$AAPT"
+          "$AAPT" dump badging "$APK" | grep -E "^package:|^application-label:"
+          ls -lh "$APK"
+
+      - name: Upload Shorebird-compatible APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: box-shorebird-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
