@@ -485,7 +485,7 @@ class _StudentDashboardState extends State<_StudentDashboard>{
       TextField(controller:body,maxLines:4,decoration:const InputDecoration(labelText:'التفاصيل')),
       SwitchListTile(value:urgent,title:const Text('تنبيه عاجل'),onChanged:(v)=>u(()=>urgent=v)),
     ]),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('إلغاء')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('حفظ'))])));
-    if(ok==true){try{await StudyBoxBackend.client.from('batch_announcements').update({'title':title.text.trim(),'body':body.text.trim(),'is_urgent':urgent}).eq('id',row['id']);if(mounted)setState(()=>future=load());}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر تعديل الإعلان: '+e.toString())));}}
+    if(ok==true){try{await StudyBoxBackend.client.from('batch_announcements').update({'title':title.text.trim(),'body':body.text.trim(),'is_urgent':urgent}).eq('id',row['id'].toString());if(mounted)setState(()=>future=load());}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر تعديل الإعلان: '+e.toString())));}}
     title.dispose();body.dispose();
   }
   Future<void> addAnnouncement()async{
@@ -574,7 +574,7 @@ class _BatchSchedulePageState extends State<_BatchSchedulePage>{
         ListTile(title:const Text('من'),subtitle:Text(from.format(c)),onTap:()async{final t=await showTimePicker(context:c,initialTime:from);if(t!=null)u(()=>from=t);}),
         ListTile(title:const Text('إلى'),subtitle:Text(to.format(c)),onTap:()async{final t=await showTimePicker(context:c,initialTime:to);if(t!=null)u(()=>to=t);}),
       ])),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('إلغاء')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('حفظ'))])));
-      if(ok==true){try{await StudyBoxBackend.client.from('batch_schedule_items').update({'subject':subject.text.trim(),'weekday':day,'starts_at':from.hour.toString().padLeft(2,'0')+':'+from.minute.toString().padLeft(2,'0')+':00','ends_at':to.hour.toString().padLeft(2,'0')+':'+to.minute.toString().padLeft(2,'0')+':00','instructor':teacher.text.trim(),'room':room.text.trim(),'updated_at':DateTime.now().toUtc().toIso8601String()}).eq('id',row['id']);refresh();}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر تعديل المحاضرة: '+e.toString())));}}
+      if(ok==true){try{await StudyBoxBackend.client.from('batch_schedule_items').update({'subject':subject.text.trim(),'weekday':day,'starts_at':from.hour.toString().padLeft(2,'0')+':'+from.minute.toString().padLeft(2,'0')+':00','ends_at':to.hour.toString().padLeft(2,'0')+':'+to.minute.toString().padLeft(2,'0')+':00','instructor':teacher.text.trim(),'room':room.text.trim(),'updated_at':DateTime.now().toUtc().toIso8601String()}).eq('id',row['id'].toString());refresh();}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر تعديل المحاضرة: '+e.toString())));}}
       subject.dispose();teacher.dispose();room.dispose();
     }else{
       final title=TextEditingController(text:row['title']?.toString()??''),subject=TextEditingController(text:row['subject']?.toString()??''),place=TextEditingController(text:row['location']?.toString()??'');
@@ -583,7 +583,7 @@ class _BatchSchedulePageState extends State<_BatchSchedulePage>{
         TextField(controller:title,decoration:const InputDecoration(labelText:'العنوان')),TextField(controller:subject,decoration:const InputDecoration(labelText:'المادة')),TextField(controller:place,decoration:const InputDecoration(labelText:'المكان')),
         ListTile(title:const Text('موعد الاختبار'),subtitle:Text(date.toString().substring(0,16)),onTap:()async{final day=await showDatePicker(context:c,initialDate:date,firstDate:DateTime.now(),lastDate:DateTime(2100));if(day!=null){final t=await showTimePicker(context:c,initialTime:TimeOfDay.fromDateTime(date));if(t!=null)u(()=>date=DateTime(day.year,day.month,day.day,t.hour,t.minute));}}),
       ]),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('إلغاء')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('حفظ'))])));
-      if(ok==true){try{await StudyBoxBackend.client.from('batch_exams').update({'title':title.text.trim(),'subject':subject.text.trim(),'location':place.text.trim(),'starts_at':date.toUtc().toIso8601String(),'updated_at':DateTime.now().toUtc().toIso8601String()}).eq('id',row['id']);refresh();}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر تعديل الاختبار: '+e.toString())));}}
+      if(ok==true){try{await StudyBoxBackend.client.from('batch_exams').update({'title':title.text.trim(),'subject':subject.text.trim(),'location':place.text.trim(),'starts_at':date.toUtc().toIso8601String(),'updated_at':DateTime.now().toUtc().toIso8601String()}).eq('id',row['id'].toString());refresh();}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر تعديل الاختبار: '+e.toString())));}}
       title.dispose();subject.dispose();place.dispose();
     }
   }
@@ -718,7 +718,7 @@ class _RecordsState extends State<_Records> {
   Future<void> remove(String id)async{await StudyBoxBackend.client.from(table).delete().eq('id',id);if(mounted)setState((){});}
   Future<void> complete(Map<String,dynamic> row)async{
     final patch=widget.module==_Module.tasks?{'status':'done','completed_at':DateTime.now().toUtc().toIso8601String()}:{'status':'completed'};
-    await StudyBoxBackend.client.from(table).update(patch).eq('id',row['id']);if(mounted)setState((){});
+    await StudyBoxBackend.client.from(table).update(patch).eq('id',row['id'].toString());if(mounted)setState((){});
   }
   @override Widget build(BuildContext context)=>Scaffold(
     body:FutureBuilder<List<Map<String,dynamic>>>(future:load(),builder:(c,s){
@@ -810,7 +810,7 @@ class _FilesState extends State<_Files> {
     catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر فتح الملف: '+e.toString())));}
   }
   Future<void> remove(Map<String,dynamic> row)async{
-    try{await StudyBoxBackend.client.storage.from('study-box-files').remove([row['object_path'].toString()]);await StudyBoxBackend.client.from('files').delete().eq('id',row['id']);if(mounted)setState((){});}
+    try{await StudyBoxBackend.client.storage.from('study-box-files').remove([row['object_path'].toString()]);await StudyBoxBackend.client.from('files').delete().eq('id',row['id'].toString());if(mounted)setState((){});}
     catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر حذف الملف: '+e.toString())));}
   }
   String categoryLabel(String value)=>switch(value){'lecture'=>'المحاضرات','summary'=>'الملخصات','image'=>'الصور','other'=>'ملفات أخرى',_=>'الكل'};
