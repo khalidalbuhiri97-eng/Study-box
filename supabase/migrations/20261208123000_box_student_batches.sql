@@ -1,5 +1,6 @@
 -- Shared student batches, schedules, exams, announcements, and profile preferences.
 alter table public.profiles add column if not exists theme_mode text not null default 'system', add column if not exists notification_preferences jsonb not null default '{"announcements":true,"messages":true,"exams":true,"tasks":true}'::jsonb;
+alter table public.alerts add column if not exists read_at timestamptz;
 alter table public.profiles drop constraint if exists profiles_theme_mode_check;
 alter table public.profiles add constraint profiles_theme_mode_check check (theme_mode in ('system','light','dark'));
 create table if not exists public.student_batches (id uuid primary key default gen_random_uuid(),name text not null,department text not null default '',cohort text not null default '',created_by uuid not null references auth.users(id) on delete restrict default auth.uid(),created_at timestamptz not null default now(),updated_at timestamptz not null default now());
