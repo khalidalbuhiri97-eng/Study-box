@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'backend.dart';
 import 'auth_service.dart';
-import '../widgets/app.dart';
+import 'chat.dart';
 
 String _mimeTypeForName(String name) {
   final extension = name.split('.').last.toLowerCase();
@@ -137,7 +137,7 @@ class _ModulesPageState extends State<_ModulesPage> {
   }
   String get title=>const ['المهام','التقويم والمواعيد','الاختبارات','التنبيهات','الملفات'][module.index];
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:Text(title),actions:[IconButton(tooltip:'المحادثات',icon:const Icon(Icons.forum_outlined),onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const ZulipApp()))),if(_isAdmin) IconButton(tooltip:'إدارة الحسابات',icon:const Icon(Icons.admin_panel_settings_outlined),onPressed:_createAccount),IconButton(tooltip:'تسجيل الخروج',icon:const Icon(Icons.logout),onPressed:()async{await StudyBoxAuthService.signOut();})]),
+    appBar:AppBar(title:Text(title),actions:[IconButton(tooltip:'المحادثات',icon:const Icon(Icons.forum_outlined),onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const BoxChatPage()))),if(_isAdmin) IconButton(tooltip:'إدارة الحسابات',icon:const Icon(Icons.admin_panel_settings_outlined),onPressed:_createAccount),IconButton(tooltip:'تسجيل الخروج',icon:const Icon(Icons.logout),onPressed:()async{await StudyBoxAuthService.signOut();})]),
     body:module==_Module.files?const _Files():_Records(module:module),
     bottomNavigationBar:NavigationBar(selectedIndex:module.index,onDestinationSelected:(i)=>setState(()=>module=_Module.values[i]),destinations:const[
       NavigationDestination(icon:Icon(Icons.checklist),label:'المهام'),
