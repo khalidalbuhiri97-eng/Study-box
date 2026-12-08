@@ -124,7 +124,7 @@ class _BoxConversationPageState extends State<BoxConversationPage>{
   }
   String time(dynamic raw){final d=DateTime.tryParse(raw?.toString()??'')?.toLocal();if(d==null)return '';return d.hour.toString().padLeft(2,'0')+':'+d.minute.toString().padLeft(2,'0');}
   @override Widget build(BuildContext context)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(
-    appBar:AppBar(title:Text(widget.conversation['title']?.toString().isNotEmpty==true?widget.conversation['title'].toString():'محادثة Box'),subtitle:Text(widget.conversation['kind']=='channel'?'قناة':'محادثة طلابية')),
+    appBar:AppBar(title:Text(widget.conversation['title']?.toString().isNotEmpty==true?widget.conversation['title'].toString():'محادثة Box')),
     body:Column(children:[
       Expanded(child:loading?const Center(child:CircularProgressIndicator()):messages.isEmpty?const Center(child:Text('ابدأ المحادثة برسالة جديدة')):ListView.builder(controller:scroll,padding:const EdgeInsets.all(12),itemCount:messages.length,itemBuilder:(_,i){
         final m=messages[i],mine=m['sender_id']==uid,deleted=m['deleted_at']!=null,isFile=m['message_type']=='file';
@@ -134,7 +134,7 @@ class _BoxConversationPageState extends State<BoxConversationPage>{
           Row(mainAxisSize:MainAxisSize.min,children:[Text(time(m['created_at']),style:Theme.of(context).textTheme.labelSmall),const SizedBox(width:8),IconButton(visualDensity:VisualDensity.compact,constraints:const BoxConstraints(),tooltip:'رد أو تفاعل',onPressed:()=>messageActions(m),icon:const Icon(Icons.add_reaction_outlined,size:17))]),
         ]))));
       })),
-      if(replyId!=null)Container(color:Theme.of(context).colorScheme.secondaryContainer,padding:const EdgeInsets.symmetric(horizontal:12,vertical:6),child:Row(children:[const Icon(Icons.reply,size:18),const SizedBox(width:8),Expanded(child:Text('الرد على: '+(replyBody??''),maxLines:1,overflow:TextOverflow.ellipsis)),IconButton(onPressed:()=>setState(()=>{replyId=null,replyBody=null}),icon:const Icon(Icons.close))])),
+      if(replyId!=null)Container(color:Theme.of(context).colorScheme.secondaryContainer,padding:const EdgeInsets.symmetric(horizontal:12,vertical:6),child:Row(children:[const Icon(Icons.reply,size:18),const SizedBox(width:8),Expanded(child:Text('الرد على: '+(replyBody??''),maxLines:1,overflow:TextOverflow.ellipsis)),IconButton(onPressed:()=>setState(() { replyId=null; replyBody=null; }),icon:const Icon(Icons.close))])),
       SafeArea(top:false,child:Padding(padding:const EdgeInsets.all(10),child:Row(children:[
         IconButton(tooltip:'إرفاق ملف',onPressed:attach,icon:const Icon(Icons.attach_file)),
         Expanded(child:TextField(controller:text,minLines:1,maxLines:5,textInputAction:TextInputAction.send,onSubmitted:(_)=>send(),decoration:const InputDecoration(hintText:'اكتب رسالة...',border:OutlineInputBorder(),isDense:true))),
