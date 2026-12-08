@@ -35,7 +35,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
           mkdir -p android/app/src/main/res/drawable-nodpi
-          magick assets/app-icons/box-app-icon.webp -resize 432x432^ -gravity center -extent 432x432 android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.webp
+          magick assets/app-icons/box-app-icon.jpg -resize 432x432^ -gravity center -extent 432x432 android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.webp
 
       - name: Build release APK
         run: >-
