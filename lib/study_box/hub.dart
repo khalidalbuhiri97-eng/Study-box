@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'backend.dart';
 import 'auth_service.dart';
 import 'chat.dart';
+import 'remote_config.dart';
 
 String _mimeTypeForName(String name) {
   final extension = name.split('.').last.toLowerCase();
@@ -136,16 +137,207 @@ class _ModulesPageState extends State<_ModulesPage> {
     email.dispose();password.dispose();display.dispose();username.dispose();
   }
   String get title=>const ['المهام','التقويم والمواعيد','الاختبارات','التنبيهات','الملفات'][module.index];
-  @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:Text(title),actions:[IconButton(tooltip:'المحادثات',icon:const Icon(Icons.forum_outlined),onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const BoxChatPage()))),if(_isAdmin) IconButton(tooltip:'إدارة الحسابات',icon:const Icon(Icons.admin_panel_settings_outlined),onPressed:_createAccount),IconButton(tooltip:'تسجيل الخروج',icon:const Icon(Icons.logout),onPressed:()async{await StudyBoxAuthService.signOut();})]),
-    body:module==_Module.files?const _Files():_Records(module:module),
-    bottomNavigationBar:NavigationBar(selectedIndex:module.index,onDestinationSelected:(i)=>setState(()=>module=_Module.values[i]),destinations:const[
-      NavigationDestination(icon:Icon(Icons.checklist),label:'المهام'),
-      NavigationDestination(icon:Icon(Icons.calendar_month),label:'التقويم'),
-      NavigationDestination(icon:Icon(Icons.quiz_outlined),label:'الاختبارات'),
-      NavigationDestination(icon:Icon(Icons.notifications_outlined),label:'التنبيهات'),
-      NavigationDestination(icon:Icon(Icons.folder_outlined),label:'الملفات'),
-    ]));
+  Future<void> _editRemoteConfig(Map<String, dynamic> current) async {
+    final announcement = TextEditingController(
+      text: current['announcement']?.toString() ?? '',
+    );
+    var maintenance = current['maintenance_mode'] == true;
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, updateDialog) => AlertDialog(
+          title: const Text('إعدادات النظام المباشرة'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('وضع الصيانة'),
+                  subtitle: const Text('إيقاف دخول المستخدمين مؤقتاً مع إبقاء المدير قادراً على الإدارة'),
+                  value: maintenance,
+                  onChanged: (value) => updateDialog(() => maintenance = value),
+                ),
+                TextField(
+                  controller: announcement,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    labelText: 'إعلان يظهر لجميع المستخدمين',
+                    hintText: 'اتركه فارغاً لإخفاء الإعلان',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('حفظ ونشر فوراً'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (saved == true) {
+      final next = <String, dynamic>{
+        ...current,
+        'maintenance_mode': maintenance,
+        'announcement': announcement.text.trim(),
+      };
+      try {
+        await StudyBoxBackend.client.from('box_system_config').update({
+          'config_value': next,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+          'updated_by': StudyBoxAuthService.currentUser!.id,
+        }).eq('config_key', 'app');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('تم نشر إعدادات Box لجميع الأجهزة')),
+          );
+        }
+      } catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('تعذر نشر الإعدادات: $error')),
+          );
+        }
+      }
+    }
+    announcement.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<List<Map<String, dynamic>>>(
+    stream: BoxRemoteConfigService.watchAppConfig(),
+    builder: (context, snapshot) {
+      final config = BoxRemoteConfigService.decodeAppConfig(
+        snapshot.data ?? const [],
+      );
+      final maintenance = config['maintenance_mode'] == true;
+      final announcement = config['announcement']?.toString().trim() ?? '';
+      if (maintenance && !_isAdmin) {
+        return Scaffold(
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.construction_outlined, size: 56),
+                  const SizedBox(height: 16),
+                  Text(
+                    config['maintenance_message']?.toString() ??
+                        'نعمل على تحسين Box. يرجى المحاولة بعد قليل.',
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(title),
+          actions: [
+            IconButton(
+              tooltip: BoxRemoteConfigService.moduleLabel(
+                config, 'chat', 'المحادثات',
+              ),
+              icon: const Icon(Icons.forum_outlined),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const BoxChatPage()),
+              ),
+            ),
+            if (_isAdmin)
+              IconButton(
+                tooltip: 'إعدادات النظام المباشرة',
+                icon: const Icon(Icons.tune),
+                onPressed: () => _editRemoteConfig(config),
+              ),
+            if (_isAdmin)
+              IconButton(
+                tooltip: 'إدارة الحسابات',
+                icon: const Icon(Icons.admin_panel_settings_outlined),
+                onPressed: _createAccount,
+              ),
+            IconButton(
+              tooltip: 'تسجيل الخروج',
+              icon: const Icon(Icons.logout),
+              onPressed: () async {
+                await StudyBoxAuthService.signOut();
+              },
+            ),
+          ],
+        ),
+        body: Column(
+          children: [
+            if (maintenance)
+              MaterialBanner(
+                content: const Text('وضع الصيانة مفعّل — يظهر التطبيق للمدير فقط'),
+                actions: [
+                  TextButton(
+                    onPressed: () => _editRemoteConfig(config),
+                    child: const Text('الإعدادات'),
+                  ),
+                ],
+              ),
+            if (announcement.isNotEmpty)
+              Material(
+                color: Theme.of(context).colorScheme.secondaryContainer,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(
+                      announcement,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSecondaryContainer,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            Expanded(
+              child: module == _Module.files
+                  ? const _Files()
+                  : _Records(module: module),
+            ),
+          ],
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: module.index,
+          onDestinationSelected: (i) => setState(() => module = _Module.values[i]),
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.checklist),
+              label: BoxRemoteConfigService.moduleLabel(config, 'tasks', 'المهام'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.calendar_month),
+              label: BoxRemoteConfigService.moduleLabel(config, 'calendar', 'التقويم'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.quiz_outlined),
+              label: BoxRemoteConfigService.moduleLabel(config, 'exams', 'الاختبارات'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.notifications_outlined),
+              label: BoxRemoteConfigService.moduleLabel(config, 'alerts', 'التنبيهات'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.folder_outlined),
+              label: BoxRemoteConfigService.moduleLabel(config, 'files', 'الملفات'),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }
 class _Records extends StatefulWidget {
   const _Records({required this.module}); final _Module module;
