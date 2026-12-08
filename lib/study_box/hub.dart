@@ -240,7 +240,6 @@ class _FilesState extends State<_Files> {
       final uid=StudyBoxAuthService.currentUser!.id;
       final path='$uid/${DateTime.now().microsecondsSinceEpoch}_${f.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'),'_')}';
       final mimeType = _mimeTypeForName(f.name);
-      final mimeType = _mimeTypeForName(f.name);
       await StudyBoxBackend.client.storage.from('study-box-files').uploadBinary(path,bytes,fileOptions:FileOptions(contentType:mimeType));
       await StudyBoxBackend.client.from('files').insert({'user_id':uid,'file_name':f.name,'object_path':path,'mime_type':mimeType,'size_bytes':size});
       if(mounted)setState((){});
