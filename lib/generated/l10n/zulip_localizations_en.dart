@@ -14,7 +14,7 @@ class ZulipLocalizationsEn extends ZulipLocalizations {
   ZulipLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get aboutPageTitle => 'About Zulip';
+  String get aboutPageTitle => 'حول Box';
 
   @override
   String get aboutPageAppVersion => 'App version';
@@ -1430,7 +1430,7 @@ class ZulipLocalizationsEn extends ZulipLocalizations {
   String get scrollToBottomTooltip => 'Scroll to bottom';
 
   @override
-  String get zulipAppTitle => 'Zulip';
+  String get zulipAppTitle => 'Box';
 
   @override
   String get topicListEmptyPlaceholderHeader => 'There are no topics here yet.';
@@ -1441,7 +1441,7 @@ class ZulipLocalizationsEnGb extends ZulipLocalizationsEn {
   ZulipLocalizationsEnGb() : super('en_GB');
 
   @override
-  String get aboutPageTitle => 'About Zulip';
+  String get aboutPageTitle => 'About Box';
 
   @override
   String get aboutPageAppVersion => 'App Version';
