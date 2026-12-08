@@ -1,4 +1,5 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -452,8 +453,11 @@ class _ModulesPageState extends State<_ModulesPage> {
 }
 
 class _StudentDashboard extends StatefulWidget {
-  const _StudentDashboard({required this.batchId,required this.batchName,required this.name,required this.canManage});
-  final String? batchId,batchName,name;final bool canManage;
+  const _StudentDashboard({required this.batchId,required this.batchName,required this.name,required this.canManage,required this.onLibrary,required this.onSchedule,required this.onChats});
+  final String? batchId,batchName;
+  final String name;
+  final bool canManage;
+  final VoidCallback onLibrary,onSchedule,onChats;
   @override State<_StudentDashboard> createState()=>_StudentDashboardState();
 }
 class _StudentDashboardState extends State<_StudentDashboard>{
@@ -522,7 +526,7 @@ class _StudentDashboardState extends State<_StudentDashboard>{
       Row(children:[Expanded(child:metric(context,'مهامي',(d['tasks']).toString(),Icons.task_alt)),const SizedBox(width:10),Expanded(child:metric(context,'المواعيد القادمة',exams.length.toString(),Icons.quiz_outlined))]),
       const SizedBox(height:12),
       Row(children:[
-        Expanded(child:_quickPortalCard(context,'الجدول والمواعيد','مواعيد اليوم',Icons.calendar_month_rounded,()=>{})),
+        Expanded(child:_quickPortalCard(context,'الجدول والمواعيد','مواعيد اليوم',Icons.calendar_month_rounded,widget.onSchedule)),
         const SizedBox(width:9),
         Expanded(child:_quickPortalCard(context,'المكتبة','محاضرات وملخصات وصور وملفات',Icons.local_library_rounded,widget.onLibrary)),
       ]),
