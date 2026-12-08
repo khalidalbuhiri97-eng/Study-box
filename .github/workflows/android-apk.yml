@@ -49,7 +49,10 @@ jobs:
         run: |
           APK=build/app/outputs/flutter-apk/app-release.apk
           test -s "$APK"
-          aapt dump badging "$APK" | grep -E "^package:|^application-label:"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME}}"
+          AAPT="$(find "$SDK_ROOT/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$AAPT"
+          "$AAPT" dump badging "$APK" | grep -E "^package:|^application-label:"
           ls -lh "$APK"
 
       - name: Upload installable Android APK
