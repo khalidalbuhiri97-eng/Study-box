@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import 'licenses.dart';
 import 'study_box/backend.dart';
+import 'study_box/hub.dart';
 import 'log.dart';
 import 'model/binding.dart';
 import 'notifications/receive.dart';
@@ -18,7 +19,7 @@ import 'notifications/ios_service.dart';
 Future<void> main() async {
   mainInit();
   await StudyBoxBackend.initialize();
-  runApp(const ZulipApp());
+  runApp(const StudyBoxHubPage());
 }
 
 /// Everything [main] does short of [runApp].
