@@ -348,7 +348,7 @@ class _ModulesPage extends StatefulWidget {
 class _ModulesPageState extends State<_ModulesPage> {
   _PortalTab tab=_PortalTab.home;
   bool admin=false,representative=false,loading=true;
-  String? batchId,batchName,displayName,username;
+  String? batchId,batchName,batchDepartment,displayName,username;
   int unread=0;
   Map<String,dynamic> prefs={};
   String previewRole='auto';
@@ -358,7 +358,7 @@ class _ModulesPageState extends State<_ModulesPage> {
       final db=StudyBoxBackend.client,uid=StudyBoxAuthService.currentUser!.id;
       final p=await db.from('profiles').select().eq('user_id',uid).maybeSingle();
       final roles=await db.from('user_roles').select('role').eq('user_id',uid);
-      final members=await db.from('student_batch_members').select('batch_id,member_role,student_batches(id,name)').eq('user_id',uid).limit(1);
+      final members=await db.from('student_batch_members').select('batch_id,member_role,student_batches(id,name,department,cohort)').eq('user_id',uid).limit(1);
       final alerts=await db.from('alerts').select('id').eq('user_id',uid).isFilter('read_at',null);
       final m=(members as List).isEmpty?null:(members as List).first;
       final b=m==null?null:m['student_batches'];
@@ -368,7 +368,7 @@ class _ModulesPageState extends State<_ModulesPage> {
         prefs=Map<String,dynamic>.from(p?['notification_preferences'] as Map? ?? {});
         admin=(roles as List).any((r)=>r['role']=='admin');
         representative=m?['member_role']=='representative';
-        batchId=m?['batch_id']?.toString();batchName=b?['name']?.toString();
+        batchId=m?['batch_id']?.toString();batchName=b?['name']?.toString();batchDepartment=b?['department']?.toString();
         unread=(alerts as List).length;loading=false;
         final tm=p?['theme_mode']?.toString()??'light';
         BoxThemeController.mode.value=tm=='dark'?ThemeMode.dark:tm=='system'?ThemeMode.system:ThemeMode.light;
@@ -397,7 +397,7 @@ class _ModulesPageState extends State<_ModulesPage> {
         leading:Builder(builder:(c)=>IconButton(tooltip:'القائمة',icon:const Icon(Icons.menu_rounded),onPressed:()=>Scaffold.of(c).openDrawer())),
         title:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(title,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:17)),
-          Text(batchName??'منصتك الدراسية',style:TextStyle(fontSize:11,color:Theme.of(context).colorScheme.onSurfaceVariant)),
+          Text(batchName==null?'منصتك الدراسية':batchName!+(batchDepartment?.isNotEmpty==true?' • '+batchDepartment! :''),style:TextStyle(fontSize:11,color:Theme.of(context).colorScheme.onSurfaceVariant)),
         ]),
         actions:[
           IconButton(tooltip:'التنبيهات',onPressed:()=>go(_PortalTab.alerts),icon:Badge(isLabelVisible:unread>0,label:Text(unread>99?'99+':unread.toString()),child:const Icon(Icons.notifications_none_rounded))),
@@ -455,8 +455,10 @@ class _StudentDashboard extends StatefulWidget {
   @override State<_StudentDashboard> createState()=>_StudentDashboardState();
 }
 class _StudentDashboardState extends State<_StudentDashboard>{
-  Future<Map<String,dynamic>>? future;
-  @override void initState(){super.initState();future=load();}
+  Future<Map<String,dynamic>>? future;RealtimeChannel? channel;
+  @override void initState(){super.initState();future=load();if(widget.batchId!=null){channel=StudyBoxBackend.client.channel('box-dashboard-'+widget.batchId!).onPostgresChanges(event:PostgresChangeEvent.all,schema:'public',table:'batch_schedule_items',filter:PostgresChangeFilter(type:PostgresChangeFilterType.eq,column:'batch_id',value:widget.batchId!),callback:(_)=>refresh()).onPostgresChanges(event:PostgresChangeEvent.all,schema:'public',table:'batch_exams',filter:PostgresChangeFilter(type:PostgresChangeFilterType.eq,column:'batch_id',value:widget.batchId!),callback:(_)=>refresh()).onPostgresChanges(event:PostgresChangeEvent.all,schema:'public',table:'batch_announcements',filter:PostgresChangeFilter(type:PostgresChangeFilterType.eq,column:'batch_id',value:widget.batchId!),callback:(_)=>refresh()).subscribe();}}
+  @override void dispose(){channel?.unsubscribe();super.dispose();}
+  void refresh(){if(mounted)setState(()=>future=load());}
   Future<Map<String,dynamic>> load()async{
     final db=StudyBoxBackend.client,uid=StudyBoxAuthService.currentUser!.id;
     final tasks=await db.from('tasks').select('id').eq('user_id',uid).neq('status','done');
@@ -524,8 +526,9 @@ class _BatchSchedulePage extends StatefulWidget {
   @override State<_BatchSchedulePage> createState()=>_BatchSchedulePageState();
 }
 class _BatchSchedulePageState extends State<_BatchSchedulePage>{
-  int selected=0;Future<List<Map<String,dynamic>>>? future;
-  @override void initState(){super.initState();future=load();}
+  int selected=0;Future<List<Map<String,dynamic>>>? future;RealtimeChannel? channel;
+  @override void initState(){super.initState();future=load();if(widget.batchId!=null){channel=StudyBoxBackend.client.channel('box-schedule-'+widget.batchId!).onPostgresChanges(event:PostgresChangeEvent.all,schema:'public',table:'batch_schedule_items',filter:PostgresChangeFilter(type:PostgresChangeFilterType.eq,column:'batch_id',value:widget.batchId!),callback:(_)=>refresh()).onPostgresChanges(event:PostgresChangeEvent.all,schema:'public',table:'batch_exams',filter:PostgresChangeFilter(type:PostgresChangeFilterType.eq,column:'batch_id',value:widget.batchId!),callback:(_)=>refresh()).subscribe();}}
+  @override void dispose(){channel?.unsubscribe();super.dispose();}
   Future<List<Map<String,dynamic>>> load()async{if(widget.batchId==null)return [];final table=selected==0?'batch_schedule_items':'batch_exams';final r=await StudyBoxBackend.client.from(table).select().eq('batch_id',widget.batchId!).order(selected==0?'weekday':'starts_at');return (r as List).cast<Map<String,dynamic>>();}
   void refresh()=>setState(()=>future=load());
   Future<void> editRow(Map<String,dynamic> row)async{
