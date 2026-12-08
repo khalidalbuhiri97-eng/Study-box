@@ -26,7 +26,7 @@ plugins {
     //   https://issuetracker.google.com/issues/522845800
     // Once the template has 9.3.2 or later, go back to its version.
     id("com.android.application") version "9.3.3" apply false
-    id("com.google.gms.google-services") version "4.4.2" apply false
+    id("com.google.gms.google-services") version "4.6.0" apply false
     // Generally keep this at the version in Flutter's app template,
     // which is `templateKotlinGradlePluginVersion` in:
     //   https://github.com/flutter/flutter/blob/main/packages/flutter_tools/lib/src/android/gradle_utils.dart
