@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import 'licenses.dart';
 import 'study_box/backend.dart';
+import 'study_box/push_registration.dart';
 import 'log.dart';
 import 'model/binding.dart';
 import 'notifications/receive.dart';
@@ -18,6 +19,7 @@ import 'notifications/ios_service.dart';
 Future<void> main() async {
   mainInit();
   await StudyBoxBackend.initialize();
+  StudyBoxPushRegistration.start();
   runApp(const ZulipApp());
 }
 
