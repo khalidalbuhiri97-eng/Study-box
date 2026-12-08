@@ -378,7 +378,7 @@ class _ModulesPageState extends State<_ModulesPage> {
     }catch(_){if(mounted)setState(()=>loading=false);}
   }
   String get title=>const ['الرئيسية','القنوات والمجموعات','الجداول والاختبارات','الملفات','التنبيهات'][tab.index];
-  String get roleLabel=>!kDebugMode||previewRole=='auto'?(admin?'مدير':representative?'مندوب الدفعة':'طالب'):'معاينة: '+({'student':'طالب','representative':'مندوب الدفعة','admin':'مدير'}[previewRole]??'الدور الفعلي');
+  String get roleLabel=>!kDebugMode||previewRole=='auto'?(admin?'مدير':representative?'مندوب الدفعة':'عضو'):'معاينة: '+({'student':'طالب','representative':'مندوب الدفعة','admin':'مدير'}[previewRole]??'الدور الفعلي');
   void go(_PortalTab t){Navigator.maybePop(context);setState(()=>tab=t);}
   Future<void> openSettings()async{
     await Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>_BoxSettingsPage(name:displayName??'',prefs:prefs,onSaved:(n,p,m){setState((){displayName=n;prefs=p;});BoxThemeController.mode.value=m;})));
@@ -389,7 +389,7 @@ class _ModulesPageState extends State<_ModulesPage> {
     _PortalTab.home=>_StudentDashboard(batchId:batchId,batchName:batchName,name:displayName??'',canManage:admin||representative,onLibrary:()=>setState(()=>tab=_PortalTab.files),onSchedule:()=>setState(()=>tab=_PortalTab.schedule),onChats:()=>setState(()=>tab=_PortalTab.chats)),
     _PortalTab.chats=>const BoxChatPage(),
     _PortalTab.schedule=>_BatchSchedulePage(batchId:batchId,batchName:batchName,canManage:admin||representative),
-    _PortalTab.files=>_Files(batchId:batchId,batchName:batchName,canManage:admin||representative),
+    _PortalTab.files=>_Files(batchId:batchId,batchName:batchName,canManage:admin||representative,canPublishPublic:admin),
     _PortalTab.alerts=>_StudentAlertsPage(onRead:loadIdentity),
   };
   @override Widget build(BuildContext context){
@@ -399,7 +399,7 @@ class _ModulesPageState extends State<_ModulesPage> {
         leading:Builder(builder:(c)=>IconButton(tooltip:'القائمة',icon:const Icon(Icons.menu_rounded),onPressed:()=>Scaffold.of(c).openDrawer())),
         title:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(title,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:17)),
-          Text(batchName==null?'منصتك الدراسية':batchName!+(batchDepartment?.isNotEmpty==true?' • '+batchDepartment! :''),style:TextStyle(fontSize:11,color:Theme.of(context).colorScheme.onSurfaceVariant)),
+          Text(batchName==null?'مساحة Box':batchName!+(batchDepartment?.isNotEmpty==true?' • '+batchDepartment! :''),style:TextStyle(fontSize:11,color:Theme.of(context).colorScheme.onSurfaceVariant)),
         ]),
         actions:[
           IconButton(tooltip:'التنبيهات',onPressed:()=>go(_PortalTab.alerts),icon:Badge(isLabelVisible:unread>0,label:Text(unread>99?'99+':unread.toString()),child:const Icon(Icons.notifications_none_rounded))),
@@ -414,11 +414,11 @@ class _ModulesPageState extends State<_ModulesPage> {
           const SizedBox(height:8),Text(roleLabel,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w700)),
         ])),
         Expanded(child:ListView(children:[
-          drawerItem(Icons.dashboard_outlined,'لوحة الدفعة',_PortalTab.home),
+          drawerItem(Icons.dashboard_outlined,'الرئيسية',_PortalTab.home),
           drawerItem(Icons.forum_outlined,'القنوات والمجموعات',_PortalTab.chats),
           drawerItem(Icons.calendar_month_outlined,'الجداول والاختبارات',_PortalTab.schedule),
           ListTile(leading:const Icon(Icons.task_alt),title:const Text('المهام'),onTap:(){Navigator.pop(context);Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const _Records(module:_Module.tasks)));}),
-          drawerItem(Icons.folder_outlined,'مكتبة الدفعة',_PortalTab.files),
+          drawerItem(Icons.folder_outlined,'المكتبة',_PortalTab.files),
           drawerItem(Icons.notifications_outlined,'التنبيهات',_PortalTab.alerts),
           const Divider(),
           ListTile(leading:const Icon(Icons.settings_outlined),title:const Text('الإعدادات'),onTap:(){Navigator.pop(context);openSettings();}),
@@ -503,11 +503,11 @@ class _StudentDashboardState extends State<_StudentDashboard>{
     final d=s.data!,exams=d['exams'] as List<Map<String,dynamic>>,ann=d['announcements'] as List<Map<String,dynamic>>,schedule=d['schedule'] as List<Map<String,dynamic>>;
     return ListView(padding:const EdgeInsets.all(16),children:[
       Row(children:[
-        Expanded(child:Text('قصص الدفعة',style:Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight:FontWeight.w800))),
+        Expanded(child:Text('القصص والتحديثات',style:Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight:FontWeight.w800))),
         TextButton(onPressed:widget.canManage?addAnnouncement:null,child:const Text('إضافة قصة')),
       ]),
       SizedBox(height:104,child:ListView(scrollDirection:Axis.horizontal,children:[
-        _storyChip('إعلانات الدفعة',Icons.campaign_rounded,const Color(0xFF315C9B),onTap:()=>ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('إعلانات الدفعة ظاهرة أسفل اللوحة')))),
+        _storyChip('الإعلانات',Icons.campaign_rounded,const Color(0xFF315C9B),onTap:()=>ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('إعلانات الدفعة ظاهرة أسفل اللوحة')))),
         _storyChip('الجداول',Icons.calendar_month_rounded,const Color(0xFF4D9A9A),onTap:widget.onSchedule),
         _storyChip('الاختبارات',Icons.quiz_rounded,const Color(0xFFB68A36),onTap:widget.onSchedule),
         _storyChip('المكتبة',Icons.local_library_rounded,const Color(0xFF7B69B0),onTap:widget.onLibrary),
@@ -516,7 +516,7 @@ class _StudentDashboardState extends State<_StudentDashboard>{
       Container(padding:const EdgeInsets.all(20),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF244783),Color(0xFF4774B5)]),borderRadius:BorderRadius.circular(22)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text('أهلاً '+(widget.name.isEmpty?'بك':widget.name),style:const TextStyle(color:Colors.white,fontSize:21,fontWeight:FontWeight.w800)),
         const SizedBox(height:5),Text(widget.batchName??'مساحتك الدراسية في Box',style:const TextStyle(color:Colors.white70)),
-        const SizedBox(height:16),const Text('كل ما تحتاجه لدراستك في مكان واحد',style:TextStyle(color:Colors.white)),
+        const SizedBox(height:16),const Text('تواصل وتنظيم ومشاركة المعرفة في مكان واحد',style:TextStyle(color:Colors.white)),
       ])),
       const SizedBox(height:14),
       Row(children:[Expanded(child:metric(context,'المهام المفتوحة',(d['tasks']).toString(),Icons.task_alt)),const SizedBox(width:10),Expanded(child:metric(context,'الاختبارات القادمة',exams.length.toString(),Icons.quiz_outlined))]),
@@ -524,13 +524,13 @@ class _StudentDashboardState extends State<_StudentDashboard>{
       Row(children:[
         Expanded(child:_quickPortalCard(context,'الجدول الدراسي','محاضرات اليوم',Icons.calendar_month_rounded,()=>{})),
         const SizedBox(width:9),
-        Expanded(child:_quickPortalCard(context,'مكتبة الدفعة','محاضرات وملخصات وصور',Icons.local_library_rounded,()=>{})),
+        Expanded(child:_quickPortalCard(context,'المكتبة','محاضرات وملخصات وصور وملفات',Icons.local_library_rounded,()=>{})),
       ]),
       const SizedBox(height:9),
       Row(children:[
         Expanded(child:_quickPortalCard(context,'مواعيد الاختبارات',exams.isEmpty?'لا توجد اختبارات':exams.length.toString()+' اختبارات',Icons.event_available_rounded,()=>{})),
         const SizedBox(width:9),
-        Expanded(child:_quickPortalCard(context,'مندوب الدفعة',widget.canManage?'إدارة محتوى الدفعة':'التواصل مع المندوب',Icons.badge_outlined,()=>{})),
+        Expanded(child:_quickPortalCard(context,'إدارة المساحة',widget.canManage?'إدارة المحتوى':'معلومات المساحة',Icons.badge_outlined,()=>{})),
       ]),
       const SizedBox(height:20),Row(children:[Expanded(child:_sectionTitle(context,'إعلانات الدفعة',Icons.campaign_outlined)),if(widget.canManage&&widget.batchId!=null)IconButton(tooltip:'إضافة إعلان',onPressed:addAnnouncement,icon:const Icon(Icons.add_circle_outline))]),
       if(ann.isEmpty)emptyCard('لا توجد إعلانات جديدة حالياً') else ...ann.map((a)=>Card(elevation:0,child:ListTile(leading:Icon(a['is_urgent']==true?Icons.priority_high:Icons.campaign_outlined,color:a['is_urgent']==true?Colors.red:null),title:Text(a['title'].toString(),style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text(a['body']?.toString()??''),onTap:widget.canManage?()=>editAnnouncement(a):null))),
@@ -743,8 +743,8 @@ class _RecordsState extends State<_Records> {
     floatingActionButton:FloatingActionButton.extended(onPressed:add,icon:const Icon(Icons.add),label:const Text('إضافة')));
 }
 class _Files extends StatefulWidget {
-  const _Files({this.batchId,this.batchName,this.canManage=false});
-  final String? batchId,batchName;final bool canManage;
+  const _Files({this.batchId,this.batchName,this.canManage=false,this.canPublishPublic=false});
+  final String? batchId,batchName;final bool canManage,canPublishPublic;
   @override State<_Files> createState()=>_FilesState();
 }
 class _FilesState extends State<_Files> {
@@ -753,18 +753,22 @@ class _FilesState extends State<_Files> {
     final db=StudyBoxBackend.client,uid=StudyBoxAuthService.currentUser!.id;
     final personal=(await db.from('files').select().eq('user_id',uid).order('created_at',ascending:false)).cast<Map<String,dynamic>>();
     final shared=widget.batchId==null?<Map<String,dynamic>>[]:(await db.from('files').select().eq('batch_id',widget.batchId!).order('created_at',ascending:false)).cast<Map<String,dynamic>>();
+    final publicRows=(await db.from('files').select().eq('is_public',true).order('created_at',ascending:false)).cast<Map<String,dynamic>>();
     final rows=<String,Map<String,dynamic>>{};
-    for(final r in [...personal,...shared]){rows[r['id'].toString()]=r;}
+    for(final r in [...personal,...shared,...publicRows]){rows[r['id'].toString()]=r;}
     return rows.values.toList()..sort((a,b)=>b['created_at'].toString().compareTo(a['created_at'].toString()));
   }
   Future<void> upload()async{
     bool share=widget.canManage&&widget.batchId!=null;
+    bool publishPublic=widget.canPublishPublic;
     String selectedCategory='lecture';
     final course=TextEditingController(),subject=TextEditingController();
     final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(c,u)=>AlertDialog(
       title:const Text('إضافة محتوى للمكتبة'),
       content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
-        if(widget.canManage&&widget.batchId!=null)SwitchListTile(value:share,title:const Text('النشر في مكتبة الدفعة'),subtitle:const Text('سيظهر المحتوى لجميع طلاب الدفعة'),onChanged:(v)=>u(()=>share=v)),
+        if(widget.canManage&&widget.batchId!=null)SwitchListTile(value:share,title:const Text('النشر في مكتبة المساحة'),subtitle:const Text('سيظهر المحتوى لأعضاء هذه المساحة'),onChanged:(v)=>u(()=>share=v)),
+        if(widget.canPublishPublic)SwitchListTile(value:publishPublic,title:const Text('النشر في المكتبة العامة'),subtitle:const Text('متاح لجميع مستخدمي Box المسجلين'),onChanged:(v)=>u(()=>publishPublic=v)),
+        if(share&&publishPublic)const Text('اختر وجهة نشر واحدة فقط',style:TextStyle(color:Colors.orange)), 
         DropdownButtonFormField<String>(value:selectedCategory,decoration:const InputDecoration(labelText:'نوع المحتوى'),items:const[
           DropdownMenuItem(value:'lecture',child:Text('محاضرة')),
           DropdownMenuItem(value:'summary',child:Text('ملخص')),
@@ -791,7 +795,7 @@ class _FilesState extends State<_Files> {
       await StudyBoxBackend.client.storage.from('study-box-files').uploadBinary(path,bytes,fileOptions:FileOptions(contentType:mimeType));
       await StudyBoxBackend.client.from('files').insert({
         'user_id':uid,'file_name':f.name,'object_path':path,'mime_type':mimeType,'size_bytes':size,
-        'batch_id':share?widget.batchId:null,'subject':subject.text.trim().isEmpty?null:subject.text.trim(),
+        'batch_id':share&&!publishPublic?widget.batchId:null,'is_public':publishPublic,'subject':subject.text.trim().isEmpty?null:subject.text.trim(), 
         'library_category':selectedCategory,'course_name':course.text.trim().isEmpty?null:course.text.trim(),
       });
       if(mounted){setState(()=>{});ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('تمت إضافة المحتوى إلى المكتبة')));}
@@ -815,7 +819,7 @@ class _FilesState extends State<_Files> {
     final courses=<String>{'الكل',...all.map((r)=>r['course_name']?.toString()??'').where((x)=>x.isNotEmpty)};
     final rows=all.where((r)=>(category=='all'||r['library_category']==category)&&(courseFilter=='الكل'||r['course_name']==courseFilter)).toList();
     return Column(children:[
-      Padding(padding:const EdgeInsets.fromLTRB(16,12,16,4),child:Row(children:[Expanded(child:Text(widget.batchName==null?'مكتبتي الدراسية':'مكتبة '+widget.batchName!,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:18))),if(widget.canManage)TextButton.icon(onPressed:upload,icon:const Icon(Icons.add),label:const Text('إضافة'))])),
+      Padding(padding:const EdgeInsets.fromLTRB(16,12,16,4),child:Row(children:[Expanded(child:Text(widget.batchName==null?'المكتبة العامة':'مكتبة '+widget.batchName!,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:18))),if(widget.canManage)TextButton.icon(onPressed:upload,icon:const Icon(Icons.add),label:const Text('إضافة محتوى'))])),
       SizedBox(height:50,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12),children:[
         for(final item in [('all','الكل'),('lecture','المحاضرات'),('summary','الملخصات'),('image','الصور'),('other','أخرى')])
           Padding(padding:const EdgeInsetsDirectional.only(end:7),child:ChoiceChip(label:Text(item.$2),selected:category==item.$1,onSelected:(_)=>setState(()=>category=item.$1))),
@@ -829,5 +833,5 @@ class _FilesState extends State<_Files> {
       ])),
     ]);
   }),floatingActionButton:widget.canManage?FloatingActionButton.extended(onPressed:upload,icon:const Icon(Icons.upload_file),label:const Text('رفع للمكتبة')):null);
-  Widget itemTile(Map<String,dynamic> r){final kind=r['library_category']?.toString()??'lecture';final shared=r['batch_id']!=null;return Card(elevation:0,child:ListTile(leading:CircleAvatar(child:Icon(categoryIcon(kind))),title:Text(r['subject']?.toString().isNotEmpty==true?r['subject'].toString():r['file_name'].toString(),maxLines:1,overflow:TextOverflow.ellipsis),subtitle:Text(r['file_name'].toString()+' • '+(((r['size_bytes'] as num?)??0)/1024).toStringAsFixed(0)+' KB'+(shared?' • مكتبة الدفعة':' • شخصي')),onTap:()=>open(r),trailing:r['user_id']==StudyBoxAuthService.currentUser!.id?IconButton(icon:const Icon(Icons.delete_outline),onPressed:()=>remove(r)):null));}
+  Widget itemTile(Map<String,dynamic> r){final kind=r['library_category']?.toString()??'lecture';final shared=r['batch_id']!=null;return Card(elevation:0,child:ListTile(leading:CircleAvatar(child:Icon(categoryIcon(kind))),title:Text(r['subject']?.toString().isNotEmpty==true?r['subject'].toString():r['file_name'].toString(),maxLines:1,overflow:TextOverflow.ellipsis),subtitle:Text(r['file_name'].toString()+' • '+(((r['size_bytes'] as num?)??0)/1024).toStringAsFixed(0)+' KB'+(r['is_public']==true?' • المكتبة العامة':shared?' • مكتبة المساحة':' • شخصي')),onTap:()=>open(r),trailing:r['user_id']==StudyBoxAuthService.currentUser!.id?IconButton(icon:const Icon(Icons.delete_outline),onPressed:()=>remove(r)):null));}
 }
