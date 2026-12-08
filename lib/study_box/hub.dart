@@ -4,7 +4,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'backend.dart';
 import 'auth_service.dart';
 import 'chat.dart';
-import 'remote_config.dart';
 
 String _mimeTypeForName(String name) {
   final extension = name.split('.').last.toLowerCase();
