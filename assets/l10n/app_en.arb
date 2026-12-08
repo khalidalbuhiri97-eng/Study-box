@@ -1717,9 +1717,9 @@
   "@scrollToBottomTooltip": {
     "description": "Tooltip for button to scroll to bottom."
   },
-  "zulipAppTitle": "Zulip",
+  "zulipAppTitle": "Study-box",
   "@zulipAppTitle": {
-    "description": "The name of Zulip. This should be either 'Zulip' or a transliteration."
+    "description": "The Study-box application name."
   },
   "topicListEmptyPlaceholderHeader": "There are no topics here yet.",
   "@topicListEmptyPlaceholderHeader": {
