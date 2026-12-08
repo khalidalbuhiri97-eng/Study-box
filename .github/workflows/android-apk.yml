@@ -35,7 +35,7 @@ jobs:
         run: |
           IMAGE="$(find assets/images -maxdepth 1 -type f | while IFS= read -r file; do
             case "$file" in
-              *.png|*.PNG|*.jpg|*.JPG|*.jpeg|*.JPEG|*.webp|*.WEBP) printf '%s\\n' "$file" ;;
+              *.png|*.PNG|*.jpg|*.JPG|*.jpeg|*.JPEG|*.webp|*.WEBP) echo "$file" ;;
             esac
           done | sort | tail -n 1)"
           if [ -z "$IMAGE" ]; then
