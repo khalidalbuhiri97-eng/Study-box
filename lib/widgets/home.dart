@@ -421,7 +421,7 @@ class _MainMenu extends StatelessWidget {
       // const SizedBox(height: 8),
       ListTile(
         leading: const Icon(Icons.school_outlined),
-        title: const Text('Study-box: الخدمات الشخصية'),
+        title: const Text('Box: الخدمات الشخصية'),
         subtitle: const Text('المهام والتقويم والاختبارات والتنبيهات والملفات'),
         onTap: () {
           final navigator = Navigator.of(context);
