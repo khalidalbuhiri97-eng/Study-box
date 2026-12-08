@@ -1,4 +1,4 @@
-# Account provisioning and administrator bootstrap
+# Box account provisioning and administrator bootstrap
 
 Self-registration is enabled through Supabase Auth. The auth trigger creates the profile, default `user` role, and empty Zulip account link.
 
@@ -21,7 +21,7 @@ Use `role: "user"` for an ordinary account. Do not send service-role credentials
 
 ## First administrator
 
-The first administrator must be bootstrapped once after that person has completed self-registration. This is intentionally not an unauthenticated public endpoint.
+The first Box administrator must be bootstrapped once after that person has completed self-registration. The current Supabase project has no registered Auth users yet, so this step cannot be completed until the first person registers. This is intentionally not an unauthenticated public endpoint.
 
 In the Supabase SQL Editor, run the following after replacing the email with the exact registered email:
 
