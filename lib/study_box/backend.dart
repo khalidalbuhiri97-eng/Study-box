@@ -1,8 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Initializes the Study-box backend without affecting the existing Zulip
-/// messaging client. The publishable key is intentionally public; all
+/// Initializes the Box backend. The publishable key is intentionally public; all
 /// privileged operations must remain in Edge Functions.
 abstract final class StudyBoxBackend {
   static const _url = String.fromEnvironment(

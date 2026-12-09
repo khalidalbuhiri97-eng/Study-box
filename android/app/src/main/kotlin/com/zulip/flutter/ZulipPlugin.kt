@@ -57,7 +57,7 @@ private class AndroidNotificationHost(val context: Context)
     // The directory we store our notification sounds into,
     // expressed as a relative path suitable for:
     //   https://developer.android.com/reference/kotlin/android/provider/MediaStore.MediaColumns#RELATIVE_PATH:kotlin.String
-    val notificationSoundsDirectoryPath = "${Environment.DIRECTORY_NOTIFICATIONS}/Zulip/"
+    val notificationSoundsDirectoryPath = "${Environment.DIRECTORY_NOTIFICATIONS}/Box/"
 
     class ResolverFailedException(msg: String) : RuntimeException(msg)
 
