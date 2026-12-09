@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'screens/auth_screen.dart';
 import 'screens/home_screen.dart';
@@ -20,7 +21,7 @@ class BoxApp extends StatelessWidget {
             seedColor: const Color(0xFF064BFF),
             brightness: Brightness.light,
           ).copyWith(primary: const Color(0xFF064BFF), secondary: const Color(0xFF08C5F4), tertiary: const Color(0xFF713CFF)),
-          scaffoldBackgroundColor: const Color(0xFFF2F6FF),
+          scaffoldBackgroundColor: const Color(0xFFF3F7FF),
           textSelectionTheme: const TextSelectionThemeData(
             cursorColor: Color(0xFF075BFF),
             selectionColor: Color(0x33075BFF),
@@ -61,7 +62,7 @@ class BoxApp extends StatelessWidget {
           ),
           inputDecorationTheme: InputDecorationTheme(
             filled: true,
-            fillColor: const Color(0xFFF5F7FC),
+            fillColor: Colors.white,
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
