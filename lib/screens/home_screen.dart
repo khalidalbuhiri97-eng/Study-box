@@ -352,7 +352,7 @@ class _RecordsPageState extends State<_RecordsPage> {
 
   Future<void> _delete(Map<String, dynamic> row) async {
     try {
-      await BoxBackend.client.from(_table).delete().eq('id', row['id']);
+      await BoxBackend.client.from(_table).delete().eq('id', row['id'].toString());
       await _load();
     } catch (error) {
       if (mounted) _notify('تعذر الحذف: ' + error.toString());
