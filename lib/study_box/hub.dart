@@ -277,10 +277,14 @@ class _SignInPageState extends State<_SignInPage> {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 460),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
-            shrinkWrap: true,
-            children: [
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight - 56),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
               const SizedBox(height: 12),
               Center(
                 child: Container(
@@ -442,7 +446,10 @@ class _SignInPageState extends State<_SignInPage> {
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13, color: Color(0xFF59658E)),
               ),
-            ],
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
