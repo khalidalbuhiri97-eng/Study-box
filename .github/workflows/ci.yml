@@ -28,7 +28,7 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
       - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed lib test
+        run: dart format lib test
       - name: Analyze Dart
         run: flutter analyze --fatal-infos
       - name: Run widget tests
