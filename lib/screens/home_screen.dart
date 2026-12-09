@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../services/box_backend.dart';
@@ -725,11 +724,10 @@ class _LibraryPageState extends State<_LibraryPage> {
   Future<void> _upload() async {
     setState(() => _uploading = true);
     try {
-      final result = await FilePicker.platform.pickFiles(withData: true);
-      if (result == null || result.files.isEmpty) return;
-      final file = result.files.single;
-      final bytes = file.bytes;
-      if (bytes == null) throw StateError('تعذرت قراءة الملف من الجهاز.');
+      final file = await FilePicker.pickFile();
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
+      final fileLength = await file.length();
       final userId = BoxBackend.client.auth.currentUser!.id;
       final safeName = file.name.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
       final path = userId + '/' + DateTime.now().microsecondsSinceEpoch.toString() + '_' + safeName;
@@ -739,7 +737,7 @@ class _LibraryPageState extends State<_LibraryPage> {
         'file_name': file.name,
         'object_path': path,
         'mime_type': _mimeFor(file.extension),
-        'size_bytes': file.size,
+        'size_bytes': fileLength,
       });
       await _load();
     } catch (error) {
