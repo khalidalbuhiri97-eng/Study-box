@@ -16,7 +16,7 @@
 
 ## تشغيل التطبيق
 
-يتطلب Flutter 3.50.2 وJava 17:
+يتطلب Flutter 3.50.1 وJava 17:
 
 ```bash
 flutter pub get
