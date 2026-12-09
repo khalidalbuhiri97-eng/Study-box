@@ -2,6 +2,11 @@ name: Shorebird Android Release
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'pubspec.yaml'
 
 
 permissions:
