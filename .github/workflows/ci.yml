@@ -47,8 +47,9 @@ jobs:
       - name: Build Android debug APK with dependency retry
         run: |
           set -euo pipefail
+          export GRADLE_OPTS="${GRADLE_OPTS:-} -Dorg.gradle.workers.max=2"
           for attempt in 1 2 3; do
-            if flutter build apk --debug --no-pub --max-workers=2; then exit 0; fi
+            if flutter build apk --debug --no-pub; then exit 0; fi
             if [ "$attempt" -lt 3 ]; then sleep 25; fi
           done
           exit 1
