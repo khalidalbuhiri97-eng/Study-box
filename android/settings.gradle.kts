@@ -12,8 +12,20 @@ pluginManagement {
 
     repositories {
         google()
-        // Google-hosted mirror avoids Maven Central HTTP 429 throttling in CI.
-        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
+        // Resolve Kotlin artifacts only from Google's Maven Central mirror.
+        // This prevents Gradle Plugin Portal from redirecting Kotlin BOM requests
+        // to repo.maven.apache.org, which has returned HTTP 429 in CI.
+        exclusiveContent {
+            forRepository {
+                maven {
+                    url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                }
+            }
+            filter {
+                includeGroupByRegex("org\\.jetbrains\\.kotlin(\\..*)?")
+            }
+        }
+        google()
         mavenCentral()
         gradlePluginPortal()
     }
