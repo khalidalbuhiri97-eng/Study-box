@@ -535,7 +535,7 @@ void main() {
               ..messages.deepEquals(messageStyleMessagesChecks))
             ..number.equals(messageStyleMessages.length)
             ..color.equals(kZulipBrandColor.argbInt)
-            ..smallIconResourceName.equals('zulip_notification')
+            ..smallIconResourceName.equals('box_notification')
             ..extras.which((it) => it.isNotNull()
               ..deepEquals(<String, String>{
                 AndroidNotificationDisplayManager.kExtraLastMessageId: data.messageId.toString(),
@@ -558,7 +558,7 @@ void main() {
             ..contentTitle.isNull()
             ..contentText.isNull()
             ..color.equals(kZulipBrandColor.argbInt)
-            ..smallIconResourceName.equals('zulip_notification')
+            ..smallIconResourceName.equals('box_notification')
             ..extras.isNull()
             ..groupKey.equals(expectedGroupKey)
             ..isGroupSummary.equals(true)

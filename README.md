@@ -6,6 +6,7 @@
 
 - Flutter / Dart mobile application.
 - Supabase authentication and backend services.
+- The app entrypoint starts the Box/Supabase runtime only; legacy Zulip account and notification startup is not invoked.
 - Shorebird code-push configuration.
 - Android application label: Box.
 
@@ -22,7 +23,7 @@ flutter build apk --release
 
 ## Branding
 
-The application identity is **Box**. The Box artwork currently stored in `assets/images/74242.png` is the approved app image. Do not reintroduce legacy Zulip logos, login screens, or branded app assets.
+The application identity is **Box**. The approved Box app artwork is `assets/images/box_logo.jpg`; the Android launcher source is `assets/app-icons/box-app-icon.jpg`. Do not reintroduce legacy Zulip logos, login screens, or branded app assets.
 
 ## Licensing
 
