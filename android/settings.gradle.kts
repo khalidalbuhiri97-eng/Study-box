@@ -11,20 +11,9 @@ pluginManagement {
     includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
 
     repositories {
+        // Prefer Google-hosted Maven Central mirror to avoid Maven Central HTTP 429.
+        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
         google()
-        // Resolve Kotlin artifacts only from Google's Maven Central mirror before Maven Central and the Plugin Portal.
-        // This prevents Gradle Plugin Portal from redirecting Kotlin BOM requests
-        // to repo.maven.apache.org, which has returned HTTP 429 in CI.
-        exclusiveContent {
-            forRepository {
-                maven {
-                    url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
-                }
-            }
-            filter {
-                includeGroupByRegex("org\\.jetbrains\\.kotlin(\\..*)?")
-            }
-        }
         mavenCentral()
         gradlePluginPortal()
     }
