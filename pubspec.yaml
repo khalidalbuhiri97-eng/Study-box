@@ -250,10 +250,10 @@ flutter:
         - asset: assets/Source_Sans_3/SourceSans3VF-Italic.otf
           style: italic
 
-    # Zulip's custom icons.  To use or edit, see class ZulipIcons.
-    - family: Zulip Icons
+    # Box's custom icons.  To use or edit, see class ZulipIcons.
+    - family: Box Icons
       fonts:
-        - asset: assets/icons/ZulipIcons.ttf
+        - asset: assets/icons/BoxIcons.ttf
 
     # If adding a font, remember to account for its license in lib/licenses.dart.
 

@@ -306,7 +306,7 @@ class AndroidNotificationDisplayManager {
 
       color: 0xFF075BFF,
       // TODO vary notification icon for debug
-      smallIconResourceName: 'box_notification', // This name must appear in keep.xml too: https://github.com/zulip/zulip-flutter/issues/528
+      smallIconResourceName: 'box_notification', // Retained in android/app/src/main/res/raw/keep.xml.
 
       messagingStyle: messagingStyle,
       number: messagingStyle.messages.length,
