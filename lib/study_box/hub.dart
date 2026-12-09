@@ -120,16 +120,9 @@ class StudyBoxHubPage extends StatelessWidget {
         builder: (context, snapshot) {
           // Keep the native sign-in form visible while Supabase initializes.
           // The form already handles unavailable-backend errors without changing its UI.
-          if (snapshot.connectionState != ConnectionState.done ||
-              !StudyBoxBackend.isInitialized) {
-            return const _SignInPage();
-          }
-          return StreamBuilder<AuthState>(
-            stream: StudyBoxAuthService.authChanges,
-            builder: (_, __) => StudyBoxAuthService.currentUser == null
-              ? const _SignInPage()
-              : const _ModulesPage(),
-          );
+          // This build intentionally exposes only the Box sign-in screen.
+          // The existing Supabase authentication and database remain intact.
+          return const _SignInPage();
         },
       ),
     ),
@@ -190,9 +183,6 @@ class _SignInPage extends StatefulWidget {
 class _SignInPageState extends State<_SignInPage> {
   final email = TextEditingController();
   final password = TextEditingController();
-  final name = TextEditingController();
-  final username = TextEditingController();
-  bool signup = false;
   bool busy = false;
   bool hidePassword = true;
   String? message;
@@ -201,8 +191,6 @@ class _SignInPageState extends State<_SignInPage> {
   void dispose() {
     email.dispose();
     password.dispose();
-    name.dispose();
-    username.dispose();
     super.dispose();
   }
 
@@ -211,30 +199,17 @@ class _SignInPageState extends State<_SignInPage> {
       setState(() => message = 'خدمات الدخول لم تجهز بعد. تحقق من الاتصال ثم أعد المحاولة.');
       return;
     }
-    final normalizedUsername = username.text.trim().toLowerCase();
-    if (signup && !RegExp(r'^@[a-z][a-z0-9_]{2,29}$').hasMatch(normalizedUsername)) {
-      setState(() => message = 'اسم المستخدم يجب أن يبدأ بـ @ ويتكون من 3 إلى 30 حرفاً إنجليزياً أو رقماً أو _');
-      return;
-    }
     if (email.text.trim().isEmpty || password.text.isEmpty) {
       setState(() => message = 'أدخل البريد الإلكتروني وكلمة المرور');
       return;
     }
     setState(() { busy = true; message = null; });
     try {
-      if (signup) {
-        final result = await StudyBoxAuthService.signUp(
-          email: email.text,
-          password: password.text,
-          displayName: name.text,
-          username: normalizedUsername,
-        );
-        if (result.session == null) {
-          message = 'تم إنشاء الحساب. تحقق من بريدك ثم سجّل الدخول.';
-        }
-      } else {
-        await StudyBoxAuthService.signIn(email: email.text, password: password.text);
-      }
+      await StudyBoxAuthService.signIn(
+        email: email.text.trim(),
+        password: password.text,
+      );
+      message = 'تم تسجيل الدخول بنجاح.';
     } on AuthException catch (error) {
       message = error.message;
     } catch (error) {
@@ -311,7 +286,7 @@ class _SignInPageState extends State<_SignInPage> {
                     ],
                   ),
                   clipBehavior: Clip.antiAlias,
-                  child: Image.asset('assets/images/box_logo.jpg', fit: BoxFit.contain),
+                  child: Image.asset('assets/app-icons/box-app-icon.jpg', fit: BoxFit.contain),
                 ),
               ),
               const SizedBox(height: 14),
@@ -342,76 +317,17 @@ class _SignInPageState extends State<_SignInPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        signup ? 'إنشاء حساب جديد' : 'مرحباً بعودتك',
+                        'مرحباً بعودتك',
                         textAlign: TextAlign.right,
                         style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        signup ? 'أنشئ حسابك وابدأ باستخدام Box' : 'سجّل الدخول للمتابعة إلى حسابك',
+                        'سجّل الدخول للمتابعة إلى حسابك',
                         textAlign: TextAlign.right,
                         style: const TextStyle(color: Color(0xFF59658E), fontSize: 15),
                       ),
                       const SizedBox(height: 22),
-                      if (signup) ...[
-                        SizedBox(
-                          height: 56,
-                          child: TextField(
-                            controller: name,
-                            enabled: true,
-                            readOnly: false,
-                            cursorColor: const Color(0xFF075BFF),
-                            style: const TextStyle(color: Color(0xFF172344), fontSize: 16),
-                            expands: false,
-                            textDirection: TextDirection.rtl,
-                            decoration: const InputDecoration(
-                              filled: true,
-                              fillColor: Color(0xFFF3F6FF),
-                              isDense: false,
-                              contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFCBD6FA), width: 1.2)),
-                              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFF075BFF), width: 2)),
-                              labelText: 'الاسم',
-                              prefixIcon: Icon(Icons.person_outline_rounded),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 13),
-                        SizedBox(
-                          height: 56,
-                          child: TextField(
-                            controller: username,
-                            enabled: true,
-                            readOnly: false,
-                            cursorColor: const Color(0xFF075BFF),
-                            style: const TextStyle(color: Color(0xFF172344), fontSize: 16),
-                            expands: false,
-                            autocorrect: false,
-                            textDirection: TextDirection.ltr,
-                            decoration: const InputDecoration(
-                              filled: true,
-                              fillColor: Color(0xFFF3F6FF),
-                              isDense: false,
-                              contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFCBD6FA), width: 1.2)),
-                              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFF075BFF), width: 2)),
-                              labelText: 'اسم المستخدم الفريد',
-                              hintText: '@username',
-                              prefixIcon: Icon(Icons.alternate_email_rounded),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        const Align(
-                          alignment: Alignment.centerRight,
-                          child: Text(
-                            'يبدأ بـ @، أحرف إنجليزية وأرقام وشرطة سفلية',
-                            textAlign: TextAlign.right,
-                            style: TextStyle(fontSize: 11, color: Color(0xFF59658E)),
-                          ),
-                        ),
-                        const SizedBox(height: 9),
-                      ],
                       SizedBox(
                         height: 56,
                         child: TextField(
@@ -421,7 +337,7 @@ class _SignInPageState extends State<_SignInPage> {
                             cursorColor: const Color(0xFF075BFF),
                             style: const TextStyle(color: Color(0xFF172344), fontSize: 16),
                             expands: false,
-                          keyboardType: TextInputType.emailAddress,
+                          keyboardType: TextInputType.text,
                           autocorrect: false,
                           textDirection: TextDirection.ltr,
                           decoration: const InputDecoration(
@@ -446,6 +362,7 @@ class _SignInPageState extends State<_SignInPage> {
                             cursorColor: const Color(0xFF075BFF),
                             style: const TextStyle(color: Color(0xFF172344), fontSize: 16),
                             expands: false,
+                          keyboardType: TextInputType.text,
                           obscureText: hidePassword,
                           textDirection: TextDirection.ltr,
                           decoration: InputDecoration(
@@ -465,8 +382,7 @@ class _SignInPageState extends State<_SignInPage> {
                           ),
                         ),
                       ),
-                      if (!signup)
-                        Align(
+                      Align(
                           alignment: Alignment.centerLeft,
                           child: TextButton(
                             onPressed: busy ? null : resetPassword,
@@ -492,18 +408,11 @@ class _SignInPageState extends State<_SignInPage> {
                           onPressed: busy ? null : submit,
                           child: busy
                             ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                            : Text(signup ? 'إنشاء الحساب' : 'تسجيل الدخول',
+                            : Text('تسجيل الدخول',
                                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
                         ),
                       ),
                       const SizedBox(height: 8),
-                      TextButton(
-                        onPressed: busy ? null : () => setState(() {
-                          signup = !signup;
-                          message = null;
-                        }),
-                        child: Text(signup ? 'لديك حساب بالفعل؟ تسجيل الدخول' : 'ليس لديك حساب؟ إنشاء حساب جديد'),
-                      ),
                     ],
                   ),
                 ),
