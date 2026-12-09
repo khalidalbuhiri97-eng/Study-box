@@ -65,7 +65,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          LOGO="assets/images/box_logo.jpg"
+          LOGO="assets/app-icons/box-app-icon.jpg"
           test -s "$LOGO"
           mkdir -p android/app/src/main/res/drawable-nodpi
           rm -f android/app/src/main/res/drawable-nodpi/box_launcher_image.*
@@ -77,7 +77,7 @@ jobs:
               android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
           fi
           test -s android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
-          echo "Applied approved Box logo: $LOGO"
+          echo "Applied approved Box launcher icon: $LOGO"
       - name: Align SDK constraints with Shorebird stable Flutter
         run: |
           # Shorebird supports stable Flutter releases, not the upstream beta/main SDK pin.
