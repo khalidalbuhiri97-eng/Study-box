@@ -304,9 +304,9 @@ class AndroidNotificationDisplayManager {
       channelId: AndroidNotificationChannelManager.kChannelId,
       groupKey: groupKey,
 
-      color: kZulipBrandColor.argbInt,
+      color: 0xFF075BFF,
       // TODO vary notification icon for debug
-      smallIconResourceName: 'zulip_notification', // This name must appear in keep.xml too: https://github.com/zulip/zulip-flutter/issues/528
+      smallIconResourceName: 'box_notification', // This name must appear in keep.xml too: https://github.com/zulip/zulip-flutter/issues/528
 
       messagingStyle: messagingStyle,
       number: messagingStyle.messages.length,
@@ -348,9 +348,9 @@ class AndroidNotificationDisplayManager {
       groupKey: groupKey,
       isGroupSummary: true,
 
-      color: kZulipBrandColor.argbInt,
+      color: 0xFF075BFF,
       // TODO vary notification icon for debug
-      smallIconResourceName: 'zulip_notification', // This name must appear in keep.xml too: https://github.com/zulip/zulip-flutter/issues/528
+      smallIconResourceName: 'box_notification', // This name must appear in keep.xml too: https://github.com/zulip/zulip-flutter/issues/528
       inboxStyle: InboxStyle(summaryText: account.realmName ?? data.realmName),
 
       // On Android 11 and lower, if autoCancel is not specified,

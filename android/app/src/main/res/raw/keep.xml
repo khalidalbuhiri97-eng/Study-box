@@ -9,8 +9,8 @@
      (more precisely, replaced with a 0-byte file, which is invalid for its
      image format).  The system then discards notifications that try to use
      the invalid icon file:
-       https://github.com/zulip/zulip-flutter/issues/528
+       Box Android notification resource keep rule
      -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/zulip_notification,@raw/chime2,@raw/chime3,@raw/chime4"
+    tools:keep="@drawable/box_notification,@raw/chime2,@raw/chime3,@raw/chime4"
     />
