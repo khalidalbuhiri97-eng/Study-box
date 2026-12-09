@@ -1,0 +1,2 @@
+// Box iOS build settings.
+IPHONEOS_DEPLOYMENT_TARGET=15.0
