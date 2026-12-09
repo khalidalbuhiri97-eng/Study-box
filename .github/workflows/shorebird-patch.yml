@@ -2,6 +2,8 @@ name: Box Shorebird Android Patch Preflight
 
 on:
   workflow_dispatch:
+  push:
+    branches: [rebuild/box-flutter-clean]
 
 permissions:
   contents: read
