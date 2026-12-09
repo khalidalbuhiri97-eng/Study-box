@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/box_backend.dart';
 
@@ -94,7 +94,7 @@ class _AuthScreenState extends State<AuthScreen> {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFD8E7FF), Color(0xFFFAFCFF), Color(0xFFE7E1FF)],
+              colors: [Color(0xFF062D92), Color(0xFF075BFF), Color(0xFF12B9F4), Color(0xFF5639D8)],
             ),
           ),
           child: SafeArea(
@@ -130,13 +130,14 @@ class _AuthScreenState extends State<AuthScreen> {
                             ),
                           ),
                           const SizedBox(height: 14),
-                          const Text('Box', style: TextStyle(fontSize: 36, fontWeight: FontWeight.w900)),
+                          const Text('Box', style: TextStyle(fontSize: 36, fontWeight: FontWeight.w900, color: Colors.white)),
                           const SizedBox(height: 5),
                           const Text('مساحتك للتواصل والتنظيم في مكان واحد',
                               textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF59658E))),
                           const SizedBox(height: 22),
                           Card(
-                            elevation: 10,
+                            color: Colors.white,
+                            elevation: 16,
                             shadowColor: const Color(0x33075BFF),
                             child: Padding(
                               padding: const EdgeInsets.all(22),
@@ -296,8 +297,8 @@ class _AuthScreenState extends State<AuthScreen> {
                             ),
                           ),
                           const SizedBox(height: 16),
-                          const Text('Box • تواصل، مهام، مواعيد وملفات',
-                              style: TextStyle(color: Color(0xFF66718F))),
+                          const Text('Box • تواصل • مجموعات • ملفات',
+                              style: TextStyle(color: Colors.white)),
                         ],
                       ),
                     ),
