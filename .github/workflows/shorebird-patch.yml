@@ -1,4 +1,4 @@
-name: Shorebird Android Patch - Preflight Only
+name: Box Shorebird Android Patch Preflight
 
 on:
   workflow_dispatch:
@@ -12,61 +12,36 @@ concurrency:
 
 env:
   SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
-  BOX_FIREBASE_API_KEY: ${{ secrets.BOX_FIREBASE_API_KEY }}
-  BOX_FIREBASE_APP_ID: ${{ secrets.BOX_FIREBASE_APP_ID }}
-  BOX_FIREBASE_SENDER_ID: ${{ secrets.BOX_FIREBASE_SENDER_ID }}
-  BOX_FIREBASE_PROJECT_ID: ${{ secrets.BOX_FIREBASE_PROJECT_ID }}
 
 jobs:
   preflight:
-    name: Validate Shorebird patch without publishing
+    name: Validate patch readiness without publishing
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - name: Check out main
-        uses: actions/checkout@v6
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Set up Shorebird
-        uses: shorebirdtech/setup-shorebird@v1
+      - uses: shorebirdtech/setup-shorebird@v1
         with:
           cache: true
-
-      - name: Verify required credentials
-        shell: bash
+      - name: Verify Shorebird configuration
         run: |
           set -euo pipefail
           test -n "$SHOREBIRD_TOKEN"
-          test -n "$BOX_FIREBASE_API_KEY"
-          test -n "$BOX_FIREBASE_APP_ID"
-          test -n "$BOX_FIREBASE_SENDER_ID"
-          test -n "$BOX_FIREBASE_PROJECT_ID"
           test -f shorebird.yaml
           grep -Eq '^app_id:[[:space:]]*[0-9a-fA-F-]+' shorebird.yaml
           grep -q 'shorebird.yaml' pubspec.yaml
           grep -q 'android.permission.INTERNET' android/app/src/main/AndroidManifest.xml
-
-      - name: Inspect Shorebird release and environment
-        shell: bash
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Inspect registered Shorebird release
         run: |
           set -euo pipefail
           shorebird --version
           shorebird doctor
           shorebird releases list --app-id "$(sed -n 's/^app_id:[[:space:]]*//p' shorebird.yaml | head -n 1)"
-
-      - name: Dry-run Android patch (no upload)
-        shell: bash
-        run: |
-          set -euo pipefail
-          shorebird patch android \
-            --release-version=latest \
-            --dry-run \
-            --dart-define="BOX_FIREBASE_API_KEY=$BOX_FIREBASE_API_KEY" \
-            --dart-define="BOX_FIREBASE_APP_ID=$BOX_FIREBASE_APP_ID" \
-            --dart-define="BOX_FIREBASE_SENDER_ID=$BOX_FIREBASE_SENDER_ID" \
-            --dart-define="BOX_FIREBASE_PROJECT_ID=$BOX_FIREBASE_PROJECT_ID"
+      - name: Dry-run Android patch
+        run: shorebird patch android --release-version=latest --dry-run
