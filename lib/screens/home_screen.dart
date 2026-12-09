@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -229,7 +231,7 @@ class _RecordsPageState extends State<_RecordsPage> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
@@ -438,7 +440,7 @@ class _ChatsPageState extends State<_ChatsPage> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
@@ -487,7 +489,7 @@ class _ChatsPageState extends State<_ChatsPage> {
       final matches = await db.rpc('search_profiles_by_username', params: {
         'search_prefix': username.startsWith('@') ? username : '@' + username,
       });
-      final profiles = (matches as List).cast<Map<String, dynamic>>();
+      final profiles = (matches as List<dynamic>).cast<Map<String, dynamic>>();
       final currentId = db.auth.currentUser!.id;
       Map<String, dynamic>? target;
       for (final profile in profiles) {
@@ -700,7 +702,7 @@ class _LibraryPageState extends State<_LibraryPage> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
