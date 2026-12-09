@@ -1,5 +1,5 @@
 name: box
-description: Box — مساحة للتواصل والتنظيم والتعلم.
+description: Box — تطبيق مراسلة ومساحة رقمية للتواصل والتنظيم.
 publish_to: none
 version: 30.0.280+280
 environment:
