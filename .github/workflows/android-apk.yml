@@ -3,11 +3,13 @@ name: Box Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, rebuild/box-flutter-clean]
-  pull_request:
-
+    branches: [main]
 permissions:
   contents: read
+
+concurrency:
+  group: box-android-release-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-apk:
@@ -38,8 +40,14 @@ jobs:
           rm -f android/app/src/main/res/drawable-nodpi/box_launcher_image.*
           cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_image.png
           echo "Launcher image: $IMAGE"
-      - name: Build release APK
-        run: flutter build apk --release
+      - name: Build release APK with dependency retry
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if flutter build apk --release --no-pub --max-workers=2; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then sleep 30; fi
+          done
+          exit 1
       - name: Verify APK package id
         run: |
           set -euo pipefail
