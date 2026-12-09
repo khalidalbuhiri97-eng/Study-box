@@ -260,8 +260,9 @@ void main() {
       checkAccountShown(accounts.first, expected: true);
       checkAccountShown(accounts.last, expected: false);
 
-      // The Box Supabase sign-up flow is outside this legacy account picker.
-      checkButtonShown(withText: 'Add an account', expected: false);
+      // Button to add an account is visible
+      // and not moved offscreen by the long list of accounts
+      checkButtonShown(withText: 'Add an account', expected: true);
 
       // Accounts list is scrollable to the bottom
       await tester.scrollUntilVisible(findAccount(accounts.last), 50);
@@ -272,8 +273,9 @@ void main() {
       final account = eg.selfAccount;
       await setupChooseAccountPage(tester, accounts: [account]);
 
+      const buttonText = 'Add an account';
       checkAccountShown(account, expected: true);
-      checkButtonShown(withText: 'Add an account', expected: false);
+      checkButtonShown(withText: buttonText, expected: true);
 
       final screenHeight =
         (tester.view.physicalSize / tester.view.devicePixelRatio).height;
@@ -282,11 +284,23 @@ void main() {
         ..top.isGreaterThan(1 / 3 * screenHeight)
         ..bottom.isLessThan(2 / 3 * screenHeight);
 
+      check(tester.getRect(findButton(withText: buttonText)))
+        ..top.isGreaterThan(1 / 3 * screenHeight)
+        ..bottom.isLessThan(2 / 3 * screenHeight);
     });
 
-    testWidgets('with no accounts, the legacy Zulip sign-up action is absent', (tester) async {
+    testWidgets('with no accounts, the Add an Account button is centered', (tester) async {
       await setupChooseAccountPage(tester, accounts: []);
-      checkButtonShown(withText: 'Add an account', expected: false);
+
+      const buttonText = 'Add an account';
+      checkButtonShown(withText: buttonText, expected: true);
+
+      final screenHeight =
+        (tester.view.physicalSize / tester.view.devicePixelRatio).height;
+
+      check(tester.getRect(findButton(withText: buttonText)))
+        ..top.isGreaterThan(1 / 3 * screenHeight)
+        ..bottom.isLessThan(2 / 3 * screenHeight);
     });
 
     testWidgets('choosing an account clears the navigator stack', (tester) async {

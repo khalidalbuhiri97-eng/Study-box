@@ -9,7 +9,7 @@ import 'button.dart';
 import 'icons.dart';
 import 'page.dart';
 
-Uri _releaseNotesUrl() =>
+Uri _releaseNotesUrl(String version) =>
   Uri.parse('https://github.com/khalidalbuhiri97-eng/Study-box/releases');
 
 class AboutZulipPage extends StatelessWidget {
@@ -56,7 +56,7 @@ class AboutZulipPage extends StatelessWidget {
                         label: zulipLocalizations.aboutPageReleaseNotes,
                         icon: ZulipIcons.external_link,
                         onPressed: () =>
-                          PlatformActions.launchUrl(context, _releaseNotesUrl())),
+                          PlatformActions.launchUrl(context, _releaseNotesUrl(version))),
                     ]),
                   MenuButtonsShape(buttons: [
                     ZulipMenuItemButton(

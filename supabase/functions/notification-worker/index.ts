@@ -14,8 +14,86 @@ function json(body: unknown, status = 200) {
   });
 }
 
-async function getFcmAccessToken(account: Record<string, string>) {
-  const key = await importPKCS8(account.private_key.replace(/\\n/g, "\n"), "RS256");
+type FcmServiceAccount = {
+  project_id: string;
+  client_email: string;
+  private_key: string;
+};
+
+function parseFcmServiceAccount(raw: string): FcmServiceAccount {
+  const candidates = [raw.trim()];
+  // Some deployment workflows store the JSON document as base64.
+  try {
+    const decoded = new TextDecoder().decode(
+      Uint8Array.from(atob(raw.trim()), character => character.charCodeAt(0)),
+    );
+    if (decoded.trim().startsWith("{") || decoded.trim().startsWith('"')) {
+      candidates.push(decoded);
+    }
+  } catch {
+    // The original value may already be plain JSON.
+  }
+
+  let parsed: unknown;
+  for (const candidate of candidates) {
+    try {
+      parsed = JSON.parse(candidate);
+      break;
+    } catch {
+      // Try the next supported representation.
+    }
+  }
+  if (typeof parsed === "string") {
+    try {
+      parsed = JSON.parse(parsed);
+    } catch {
+      throw new Error("FCM_SERVICE_ACCOUNT_JSON must contain a Firebase service-account JSON object");
+    }
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("FCM_SERVICE_ACCOUNT_JSON must contain a Firebase service-account JSON object");
+  }
+
+  const outer = parsed as Record<string, unknown>;
+  const nested = outer.service_account ?? outer.serviceAccount ?? parsed;
+  let account: Record<string, unknown>;
+  if (typeof nested === "string") {
+    try {
+      const nestedParsed: unknown = JSON.parse(nested);
+      if (!nestedParsed || typeof nestedParsed !== "object" || Array.isArray(nestedParsed)) {
+        throw new Error();
+      }
+      account = nestedParsed as Record<string, unknown>;
+    } catch {
+      throw new Error("FCM service-account object is malformed");
+    }
+  } else if (nested && typeof nested === "object" && !Array.isArray(nested)) {
+    account = nested as Record<string, unknown>;
+  } else {
+    throw new Error("FCM service-account object is malformed");
+  }
+
+  const projectId = account.project_id ?? account.projectId;
+  const clientEmail = account.client_email ?? account.clientEmail;
+  const privateKey = account.private_key ?? account.privateKey;
+  const missing = [
+    ...(typeof projectId === "string" && projectId.trim() ? [] : ["project_id"]),
+    ...(typeof clientEmail === "string" && clientEmail.trim() ? [] : ["client_email"]),
+    ...(typeof privateKey === "string" && privateKey.trim() ? [] : ["private_key"]),
+  ];
+  if (missing.length) {
+    throw new Error(`FCM service-account JSON is missing required fields: ${missing.join(", ")}`);
+  }
+
+  return {
+    project_id: projectId as string,
+    client_email: clientEmail as string,
+    private_key: (privateKey as string).replace(/\\n/g, "\n").replace(/\\r\\n/g, "\n").trim(),
+  };
+}
+
+async function getFcmAccessToken(account: FcmServiceAccount) {
+  const key = await importPKCS8(account.private_key, "RS256");
   const assertion = await new SignJWT({
     scope: "https://www.googleapis.com/auth/firebase.messaging",
   })
@@ -57,12 +135,13 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Notification service is not configured. Add FCM_SERVICE_ACCOUNT_JSON." }, 503);
   }
 
-  let account: Record<string, string>;
+  let account: FcmServiceAccount;
   try {
-    account = JSON.parse(rawAccount);
-    if (!account.project_id || !account.client_email || !account.private_key) throw new Error();
-  } catch {
-    return json({ error: "FCM service account JSON is invalid" }, 503);
+    account = parseFcmServiceAccount(rawAccount);
+  } catch (error) {
+    return json({
+      error: error instanceof Error ? error.message : "FCM service-account JSON is invalid",
+    }, 503);
   }
 
   const admin = createClient(url, serviceKey, {

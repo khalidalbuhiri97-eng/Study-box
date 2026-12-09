@@ -127,8 +127,11 @@ ThemeData zulipThemeData(BuildContext context) {
   );
 }
 
-/// Box's electric-blue brand color.
-const kZulipBrandColor = Color(0xff3c6bff);
+/// The Zulip "brand color", a purplish blue.
+///
+/// This is chosen as the sRGB midpoint of the Zulip logo's gradient.
+// As computed by Anders: https://github.com/zulip/zulip-mobile/pull/4467
+const kZulipBrandColor = Color.fromRGBO(0x64, 0x92, 0xfe, 1);
 
 /// Design variables, mainly from the Figma design.
 ///

@@ -42,13 +42,13 @@ void main() {
     check((await Clipboard.getData('text/plain'))!).text.equals('30.0.273');
   });
 
-  testWidgets('tap release notes opens the Box GitHub releases page', (tester) async {
+  testWidgets('tap release notes opens the version-pinned GitHub release', (tester) async {
     await prepare(tester, version: '30.0.273');
 
     await tester.tap(find.text('Release notes'));
     await tester.pump(); // onPressed runs in a post-frame callback
     check(testBinding.takeLaunchUrlCalls()).single.equals((
-      url: Uri.parse('https://github.com/khalidalbuhiri97-eng/Study-box/releases'),
+      url: Uri.parse('https://github.com/zulip/zulip-flutter/releases/tag/v30.0.273'),
       mode: .inAppBrowserView,
     ));
   });
