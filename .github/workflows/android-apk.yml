@@ -39,7 +39,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          LOGO="assets/app-icons/box-app-icon.jpg"
+          LOGO="assets/images/box_logo.jpg"
           test -s "$LOGO"
           mkdir -p android/app/src/main/res/drawable-nodpi
           rm -f android/app/src/main/res/drawable-nodpi/box_launcher_image.*
