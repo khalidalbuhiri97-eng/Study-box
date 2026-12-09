@@ -55,6 +55,26 @@ jobs:
     - name: Download our dependencies (flutter pub get)
       run: flutter pub get
 
+    # Keep the CI Android resource setup identical to the APK workflow.
+    # box_launcher_foreground.xml references @drawable/box_launcher_image.
+    - name: Prepare the current Box launcher image
+      shell: bash
+      run: |
+        set -euo pipefail
+        IMAGE="$(find assets/images -maxdepth 1 -type f | while IFS= read -r file; do
+          case "$file" in
+            *.png|*.PNG|*.jpg|*.JPG|*.jpeg|*.JPEG|*.webp|*.WEBP) echo "$file" ;;
+          esac
+        done | sort | tail -n 1)"
+        if [ -z "$IMAGE" ]; then
+          echo "No supported image found in assets/images"
+          exit 1
+        fi
+        mkdir -p android/app/src/main/res/drawable-nodpi
+        rm -f android/app/src/main/res/drawable-nodpi/box_launcher_image.*
+        cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_image.png
+        echo "Using launcher image: $IMAGE"
+
     - name: Run tools/check
       run: TERM=dumb tools/check --all --output ci android
 
@@ -66,7 +86,7 @@ jobs:
 
     - name: Install dependencies
       # Modern Bash and coreutils don't come with macOS; get those.
-      # (See tools/lib/ensure-shell-deps.sh.)
+      # (See tools/lib/ensure-shell-deps.sh.) 
       run: brew install coreutils bash
 
     - name: Clone Flutter SDK
