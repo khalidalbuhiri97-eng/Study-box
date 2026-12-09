@@ -324,6 +324,7 @@ class _RecordsPageState extends State<_RecordsPage> {
       payload.addAll({
         'subject': detail.text.trim(),
         'starts_at': selectedDate.toIso8601String(),
+        'timezone': 'Asia/Aden',
         'status': 'scheduled',
       });
     }
@@ -728,6 +729,12 @@ class _LibraryPageState extends State<_LibraryPage> {
       if (file == null) return;
       final bytes = await file.readAsBytes();
       final fileLength = await file.length();
+      if (fileLength == null) {
+        throw StateError('تعذر تحديد حجم الملف.');
+      }
+      if (fileLength > 50 * 1024 * 1024) {
+        throw StateError('الحد الأقصى لحجم الملف 50 ميجابايت.');
+      }
       final userId = BoxBackend.client.auth.currentUser!.id;
       final safeName = file.name.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
       final path = userId + '/' + DateTime.now().microsecondsSinceEpoch.toString() + '_' + safeName;
@@ -738,6 +745,8 @@ class _LibraryPageState extends State<_LibraryPage> {
         'object_path': path,
         'mime_type': _mimeFor(file.extension),
         'size_bytes': fileLength,
+        'library_category': 'lecture',
+        'is_public': false,
       });
       await _load();
     } catch (error) {
