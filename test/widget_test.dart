@@ -26,7 +26,10 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const MaterialApp(home: AuthScreen()));
-    await tester.tap(find.text('ليس لديك حساب؟ إنشاء حساب جديد'));
+    final toggle = find.text('ليس لديك حساب؟ إنشاء حساب جديد');
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
+    await tester.tap(toggle);
     await tester.pumpAndSettle();
 
     expect(find.byType(TextFormField), findsNWidgets(4));
