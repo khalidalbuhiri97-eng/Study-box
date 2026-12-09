@@ -1,14 +1,17 @@
-# Box — Expo Go rebuild
+# Box — Expo Go connection
 
-The previous Flutter/Zulip application code and its native build pipelines have been removed from this branch to prepare for a clean Expo Go rebuild.
+This branch now contains a minimal Expo SDK 58 starter for verifying the Expo Go connection.
 
-## Preserved
-- Supabase backend source: Edge Functions and SQL migrations under `supabase/`.
-- Approved Box app icon: `assets/app-icons/box-app-icon.jpg`.
-- Approved Box logo: `assets/images/box_logo.jpg`.
+## Run locally
+Requires Node.js 22.13+.
 
-## Safety
-This repository cleanup does not connect to, delete, reset, or modify the live Supabase project or its data. The SQL migration files are preserved unchanged.
+```bash
+npm install
+npx expo install --fix
+npx expo-doctor
+npx expo start --tunnel
+```
 
-## Next
-Create the new Expo Go application from a clean React Native / Expo scaffold. Do not run database migrations as part of the client rebuild.
+Install Expo Go on Android, scan the QR code shown by Expo CLI, and keep the terminal/dev server running. The phone and computer do not need to share Wi-Fi when using the tunnel.
+
+This starter is only a connectivity smoke test. The full Arabic RTL screens and Supabase Auth integration are not yet included in this commit. No Supabase database or migrations are changed.

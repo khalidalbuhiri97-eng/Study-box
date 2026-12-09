@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Box",
+    "slug": "box-expo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "assetBundlePatterns": ["**/*"],
+    "android": { "package": "com.box.app" },
+    "ios": { "bundleIdentifier": "com.box.app" }
+  }
+}
