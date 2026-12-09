@@ -39,13 +39,13 @@ jobs:
         run: flutter analyze --fatal-warnings
       - name: Run widget tests
         run: flutter test --reporter expanded
-      - name: Prepare Box launcher image
+      - name: Prepare exact Box launcher image
         run: |
           set -euo pipefail
-          IMAGE="$(find assets/images -maxdepth 1 -type f | grep -E '\\.(png|jpg|jpeg|webp)$' | sort | tail -n 1)"
-          test -n "$IMAGE"
+          IMAGE="assets/images/file_0000000082dc8211bb593306c1aecced.png"
+          test -s "$IMAGE"
           mkdir -p android/app/src/main/res/drawable-nodpi
-          cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_image.png
+          cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_foreground.png
       - name: Build Android debug APK with dependency retry
         run: |
           set -euo pipefail
