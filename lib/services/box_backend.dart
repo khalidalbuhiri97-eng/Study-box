@@ -16,8 +16,8 @@ abstract final class BoxBackend {
     return Supabase.instance.client;
   }
 
-  static Future<void> initialize({bool force = false}) async {
-    if (_initialized && !force) return;
+  static Future<void> initialize() async {
+    if (_initialized) return;
     await Supabase.initialize(url: _url, publishableKey: _publishableKey);
     _initialized = true;
   }
