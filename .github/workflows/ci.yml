@@ -66,8 +66,8 @@ jobs:
       shell: bash
       run: |
         set -euo pipefail
-        LOGO="assets/app-icons/box-app-icon.jpg"
-        test -s "$LOGO"
+        OOGO="assets/app-icons/box-app-icon.jpg"
+        test -s "$OOGO"
         mkdir -p android/app/src/main/res/drawable-nodpi
         rm -f android/app/src/main/res/drawable-nodpi/box_launcher_image.*
         if command -v magick >/dev/null 2>&1; then
