@@ -726,7 +726,9 @@ class _LibraryPageState extends State<_LibraryPage> {
     setState(() => _uploading = true);
     try {
       final file = await FilePicker.pickFile();
-      if (file == null) return;
+      if (file == null) {
+        return;
+      }
       final bytes = await file.readAsBytes();
       final fileLength = await file.length();
       if (fileLength == null) {
