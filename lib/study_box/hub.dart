@@ -7,6 +7,11 @@ import 'backend.dart';
 import 'auth_service.dart';
 import 'chat.dart';
 
+const bool _phaseOnePreview = bool.fromEnvironment(
+  'BOX_PHASE_ONE_PREVIEW',
+  defaultValue: false,
+);
+
 String _mimeTypeForName(String name) {
   final extension = name.split('.').last.toLowerCase();
   return switch (extension) {
@@ -45,7 +50,7 @@ class StudyBoxHubPage extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF075BFF), brightness: Brightness.light).copyWith(
           primary: const Color(0xFF075BFF),
           secondary: const Color(0xFF08BCEB),
-          tertiary: const Color(0xFF762BFF),
+          tertiary: const Color(0xFF08BCEB),
           surface: const Color(0xFFF9FAFF),
         ),
         scaffoldBackgroundColor: const Color(0xFFF0F4FF),
@@ -128,7 +133,7 @@ class StudyBoxHubPage extends StatelessWidget {
             stream: StudyBoxAuthService.authChanges,
             builder: (_, __) => StudyBoxAuthService.currentUser == null
               ? const _SignInPage()
-              : const _ModulesPage(),
+              : (_phaseOnePreview ? const _PhaseOneHomePage() : const _ModulesPage()),
           );
         },
       ),
@@ -265,14 +270,14 @@ class _SignInPageState extends State<_SignInPage> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFDBE8FF), Color(0xFFF9FAFF), Color(0xFFE4DFFF)],
+          colors: [Color(0xFFDBE8FF), Color(0xFFF9FAFF), Color(0xFFDDEBFF)],
         ),
       ),
       child: Stack(
         children: [
           const Positioned(top: -100, left: -80, child: _BrandOrb(size: 250, color: Color(0xFF087BFF))),
           const Positioned(top: 120, right: -105, child: _BrandOrb(size: 230, color: Color(0xFF55CFFF))),
-          const Positioned(bottom: -130, left: -70, child: _BrandOrb(size: 270, color: Color(0xFF762BFF))),
+          const Positioned(bottom: -130, left: -70, child: _BrandOrb(size: 270, color: Color(0xFF087BFF))),
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
@@ -304,14 +309,22 @@ class _SignInPageState extends State<_SignInPage> {
                     border: Border.all(color: const Color(0xFF9AB9FF), width: 1.5),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF5756D8).withValues(alpha: 0.28),
+                        color: const Color(0xFF075BFF).withValues(alpha: 0.28),
                         blurRadius: 30,
                         offset: const Offset(0, 12),
                       ),
                     ],
                   ),
                   clipBehavior: Clip.antiAlias,
-                  child: Image.asset('assets/images/box_logo.jpg', fit: BoxFit.contain),
+                  child: ColorFiltered(
+                    colorFilter: const ColorFilter.matrix(<double>[
+                      0.35, 0, 0, 0, 0,
+                      0, 1, 0, 0, 0,
+                      0, 0, 1, 0, 0,
+                      0, 0, 0, 1, 0,
+                    ]),
+                    child: Image.asset('assets/images/box_logo.jpg', fit: BoxFit.contain),
+                  ),
                 ),
               ),
               const SizedBox(height: 14),
@@ -1047,4 +1060,139 @@ class _FilesState extends State<_Files> {
     ]);
   }),floatingActionButton:widget.canManage?FloatingActionButton.extended(onPressed:upload,icon:const Icon(Icons.upload_file),label:const Text('رفع للمكتبة')):null);
   Widget itemTile(Map<String,dynamic> r){final kind=r['library_category']?.toString()??'lecture';final shared=r['batch_id']!=null;return Card(elevation:0,child:ListTile(leading:CircleAvatar(child:Icon(categoryIcon(kind))),title:Text(r['subject']?.toString().isNotEmpty==true?r['subject'].toString():r['file_name'].toString(),maxLines:1,overflow:TextOverflow.ellipsis),subtitle:Text(r['file_name'].toString()+' • '+(((r['size_bytes'] as num?)??0)/1024).toStringAsFixed(0)+' KB'+(r['is_public']==true?' • المكتبة العامة':shared?' • مكتبة المساحة':' • شخصي')),onTap:()=>open(r),trailing:r['user_id']==StudyBoxAuthService.currentUser!.id?IconButton(icon:const Icon(Icons.delete_outline),onPressed:()=>remove(r)):null));}
+}
+
+/// Lightweight first-phase landing page. The full modules remain available
+/// in normal builds; CI enables this page only with BOX_PHASE_ONE_PREVIEW=true.
+class _PhaseOneHomePage extends StatefulWidget {
+  const _PhaseOneHomePage();
+
+  @override
+  State<_PhaseOneHomePage> createState() => _PhaseOneHomePageState();
+}
+
+class _PhaseOneHomePageState extends State<_PhaseOneHomePage> {
+  late Future<Map<String, dynamic>?> _profileFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _profileFuture = _loadProfile();
+  }
+
+  Future<Map<String, dynamic>?> _loadProfile() async {
+    final user = StudyBoxAuthService.currentUser;
+    if (user == null) return null;
+    return StudyBoxBackend.client
+        .from('profiles')
+        .select('display_name, locale')
+        .eq('user_id', user.id)
+        .maybeSingle();
+  }
+
+  Future<void> _signOut() async {
+    try {
+      await StudyBoxAuthService.signOut();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر تسجيل الخروج: $error')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = StudyBoxAuthService.currentUser;
+    if (user == null) return const _SignInPage();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Box'),
+        actions: [
+          IconButton(
+            tooltip: 'تسجيل الخروج',
+            onPressed: _signOut,
+            icon: const Icon(Icons.logout_rounded),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: FutureBuilder<Map<String, dynamic>?>(
+                future: _profileFuture,
+                builder: (context, snapshot) {
+                  final profile = snapshot.data ?? const <String, dynamic>{};
+                  final profileName = profile['display_name']?.toString().trim();
+                  final metadataName = user.userMetadata?['name']?.toString().trim();
+                  final displayName = (profileName?.isNotEmpty == true)
+                      ? profileName!
+                      : (metadataName?.isNotEmpty == true ? metadataName! : 'مرحباً بك في Box');
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.verified_user_rounded,
+                          color: Color(0xFF075BFF), size: 34),
+                      const SizedBox(height: 14),
+                      Text(displayName,
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              )),
+                      const SizedBox(height: 8),
+                      Text(user.email ?? '',
+                          textDirection: TextDirection.ltr,
+                          style: Theme.of(context).textTheme.bodyMedium),
+                      const SizedBox(height: 16),
+                      if (snapshot.connectionState == ConnectionState.waiting)
+                        const LinearProgressIndicator()
+                      else if (snapshot.hasError)
+                        Row(
+                          children: [
+                            const Expanded(
+                              child: Text('تم تسجيل الدخول، لكن تعذر تحميل ملف الحساب.'),
+                            ),
+                            IconButton(
+                              tooltip: 'إعادة المحاولة',
+                              onPressed: () => setState(() {
+                                _profileFuture = _loadProfile();
+                              }),
+                              icon: const Icon(Icons.refresh_rounded),
+                            ),
+                          ],
+                        )
+                      else
+                        const Text('تم التحقق من الحساب والاتصال بقاعدة البيانات.'),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(18),
+              child: Row(
+                children: [
+                  Icon(Icons.rocket_launch_rounded,
+                      color: Color(0xFF08BCEB), size: 28),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'هذه معاينة المرحلة الأولى. ستظهر بقية أقسام Box في المرحلة التالية.',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
