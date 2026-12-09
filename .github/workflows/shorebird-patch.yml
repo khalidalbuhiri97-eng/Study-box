@@ -48,6 +48,14 @@ jobs:
           test -f shorebird.yaml
           grep -Eq '^app_id:[[:space:]]*[0-9a-fA-F-]+' shorebird.yaml
 
+      - name: Align SDK constraints with the Shorebird release Flutter
+        run: |
+          # Shorebird patch builds with the Flutter version used by the base release.
+          # Keep package constraints compatible with the stable Dart bundled there.
+          sed -i "s/sdk: '>=3.15.0-71.0.dev <4.0.0'/sdk: '>=3.14.2 <4.0.0'/" pubspec.yaml
+          sed -i "s/flutter: '>=3.50.0-1.0.pre-219'/flutter: '>=3.50.2'/" pubspec.yaml
+          grep -A3 '^environment:' pubspec.yaml
+
       - name: Publish latest Android patch
         uses: shorebirdtech/shorebird-patch@v1
         with:
