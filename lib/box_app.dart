@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' as fl;
-import 'package:supabase_flutter/supabase_flutter.dart' show AuthState;
 import 'screens/auth_screen.dart';
 import 'screens/home_screen.dart';
 import 'services/box_backend.dart';
@@ -140,7 +139,7 @@ class _BootstrapGateState extends State<_BootstrapGate> {
               ),
             );
           }
-          return StreamBuilder<AuthState>(
+          return StreamBuilder<dynamic>(
             stream: BoxBackend.client.auth.onAuthStateChange,
             builder: (context, snapshot) => BoxBackend.client.auth.currentUser == null
                 ? const AuthScreen()
