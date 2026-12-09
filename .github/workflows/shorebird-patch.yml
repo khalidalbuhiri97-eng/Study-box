@@ -48,6 +48,24 @@ jobs:
           test -f shorebird.yaml
           grep -Eq '^app_id:[[:space:]]*[0-9a-fA-F-]+' shorebird.yaml
 
+      - name: Use the latest Box image from assets/images
+        shell: bash
+        run: |
+          IMAGE="$(find assets/images -maxdepth 1 -type f | while IFS= read -r file; do
+            case "$file" in
+              *.png|*.PNG|*.jpg|*.JPG|*.jpeg|*.JPEG|*.webp|*.WEBP) echo "$file" ;;
+            esac
+          done | sort | tail -n 1)"
+          if [ -z "$IMAGE" ]; then
+            echo "No supported image found in assets/images"
+            exit 1
+          fi
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          rm -f android/app/src/main/res/drawable-nodpi/box_launcher_image.*
+          cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_image.png
+          test -s android/app/src/main/res/drawable-nodpi/box_launcher_image.png
+          echo "Using launcher image: $IMAGE"
+
       - name: Align SDK constraints with the Shorebird release Flutter
         run: |
           # Shorebird patch builds with the Flutter version used by the base release.
