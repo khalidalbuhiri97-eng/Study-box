@@ -248,16 +248,24 @@ class _RecordsPageState extends State<_RecordsPage> {
       final rows = await BoxBackend.client.from(_table).select()
           .eq('user_id', userId)
           .order(sortColumn, ascending: widget.kind != _RecordKind.tasks);
-      if (mounted) setState(() => _rows = rows.cast<Map<String, dynamic>>());
+      if (mounted) {
+        setState(() => _rows = rows.cast<Map<String, dynamic>>());
+      }
     } catch (error) {
-      if (mounted) setState(() => _error = error.toString());
+      if (mounted) {
+        setState(() => _error = error.toString());
+      }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() => _loading = false);
+      }
     }
   }
 
   Future<void> _add() async {
-    if (widget.kind == _RecordKind.alerts) return;
+    if (widget.kind == _RecordKind.alerts) {
+      return;
+    }
     final title = TextEditingController();
     final detail = TextEditingController();
     DateTime selectedDate = DateTime.now().add(const Duration(days: 1));
@@ -284,7 +292,9 @@ class _RecordsPageState extends State<_RecordsPage> {
                       firstDate: DateTime.now().subtract(const Duration(days: 365)),
                       lastDate: DateTime.now().add(const Duration(days: 3650)),
                     );
-                    if (date != null) update(() => selectedDate = date);
+                    if (date != null) {
+                      update(() => selectedDate = date);
+                    }
                   },
                   icon: const Icon(Icons.event),
                   label: Text('التاريخ: ' + selectedDate.year.toString() + '/' +
@@ -334,7 +344,9 @@ class _RecordsPageState extends State<_RecordsPage> {
       await BoxBackend.client.from(_table).insert(payload);
       await _load();
     } catch (error) {
-      if (mounted) _notify('تعذر الحفظ: ' + error.toString());
+      if (mounted) {
+        _notify('تعذر الحفظ: ' + error.toString());
+      }
     }
   }
 
@@ -347,7 +359,9 @@ class _RecordsPageState extends State<_RecordsPage> {
       }).eq('id', row['id'].toString());
       await _load();
     } catch (error) {
-      if (mounted) _notify('تعذر تحديث المهمة: ' + error.toString());
+      if (mounted) {
+        _notify('تعذر تحديث المهمة: ' + error.toString());
+      }
     }
   }
 
@@ -356,7 +370,9 @@ class _RecordsPageState extends State<_RecordsPage> {
       await BoxBackend.client.from(_table).delete().eq('id', row['id'].toString());
       await _load();
     } catch (error) {
-      if (mounted) _notify('تعذر الحذف: ' + error.toString());
+      if (mounted) {
+        _notify('تعذر الحذف: ' + error.toString());
+      }
     }
   }
 
@@ -459,11 +475,17 @@ class _ChatsPageState extends State<_ChatsPage> {
           : (await db.from('box_conversations').select()
               .inFilter('id', ids).eq('is_archived', false)
               .order('last_message_at', ascending: false)).cast<Map<String, dynamic>>();
-      if (mounted) setState(() => _rows = rows);
+      if (mounted) {
+        setState(() => _rows = rows);
+      }
     } catch (error) {
-      if (mounted) setState(() => _error = error.toString());
+      if (mounted) {
+        setState(() => _error = error.toString());
+      }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() => _loading = false);
+      }
     }
   }
 
@@ -483,7 +505,9 @@ class _ChatsPageState extends State<_ChatsPage> {
       ),
     );
     controller.dispose();
-    if (username == null || username.trim().length < 3) return;
+    if (username == null || username.trim().length < 3) {
+      return;
+    }
     try {
       final db = BoxBackend.client;
       final matches = await db.rpc<List<dynamic>>('search_profiles_by_username', params: {
@@ -499,7 +523,9 @@ class _ChatsPageState extends State<_ChatsPage> {
         }
       }
       if (target == null) {
-        if (mounted) _notify('لم يتم العثور على مستخدم بهذا الاسم.');
+        if (mounted) {
+          _notify('لم يتم العثور على مستخدم بهذا الاسم.');
+        }
         return;
       }
       final conversationId = await db.rpc<String>('box_create_conversation', params: {
@@ -508,7 +534,9 @@ class _ChatsPageState extends State<_ChatsPage> {
         'p_member_ids': [target['user_id']],
       });
       await _load();
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => _ChatThreadPage(
           conversationId: conversationId.toString(),
@@ -516,7 +544,9 @@ class _ChatsPageState extends State<_ChatsPage> {
         ),
       ));
     } catch (error) {
-      if (mounted) _notify('تعذر بدء المحادثة: ' + error.toString());
+      if (mounted) {
+        _notify('تعذر بدء المحادثة: ' + error.toString());
+      }
     }
   }
 
@@ -593,7 +623,9 @@ class _ChatThreadPageState extends State<_ChatThreadPage> {
 
   Future<void> _send() async {
     final body = _message.text.trim();
-    if (body.isEmpty || _sending) return;
+    if (body.isEmpty || _sending) {
+      return;
+    }
     setState(() => _sending = true);
     try {
       await BoxBackend.client.from('box_messages').insert({
@@ -610,7 +642,9 @@ class _ChatThreadPageState extends State<_ChatThreadPage> {
         );
       }
     } finally {
-      if (mounted) setState(() => _sending = false);
+      if (mounted) {
+        setState(() => _sending = false);
+      }
     }
   }
 
@@ -632,9 +666,13 @@ class _ChatThreadPageState extends State<_ChatThreadPage> {
                 if (snapshot.hasError) {
                   return _ErrorState(message: snapshot.error.toString(), onRetry: () => setState(() {}));
                 }
-                if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
                 final messages = snapshot.data!;
-                if (messages.isEmpty) return const _EmptyState(message: 'ابدأ المحادثة برسالة جديدة');
+                if (messages.isEmpty) {
+                  return const _EmptyState(message: 'ابدأ المحادثة برسالة جديدة');
+                }
                 return ListView.builder(
                   padding: const EdgeInsets.all(14),
                   itemCount: messages.length,
@@ -714,11 +752,17 @@ class _LibraryPageState extends State<_LibraryPage> {
       final userId = BoxBackend.client.auth.currentUser!.id;
       final rows = await BoxBackend.client.from('files').select()
           .eq('user_id', userId).order('created_at', ascending: false);
-      if (mounted) setState(() => _files = rows.cast<Map<String, dynamic>>());
+      if (mounted) {
+        setState(() => _files = rows.cast<Map<String, dynamic>>());
+      }
     } catch (error) {
-      if (mounted) setState(() => _error = error.toString());
+      if (mounted) {
+        setState(() => _error = error.toString());
+      }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() => _loading = false);
+      }
     }
   }
 
@@ -758,7 +802,9 @@ class _LibraryPageState extends State<_LibraryPage> {
         );
       }
     } finally {
-      if (mounted) setState(() => _uploading = false);
+      if (mounted) {
+        setState(() => _uploading = false);
+      }
     }
   }
 
