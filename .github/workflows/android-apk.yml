@@ -30,22 +30,22 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
-      - name: Use the latest Box image from assets/images
+      - name: Install ImageMagick
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+
+      - name: Apply the approved Box logo to Android launcher
         shell: bash
         run: |
-          IMAGE="$(find assets/images -maxdepth 1 -type f | while IFS= read -r file; do
-            case "$file" in
-              *.png|*.PNG|*.jpg|*.JPG|*.jpeg|*.JPEG|*.webp|*.WEBP) echo "$file" ;;
-            esac
-          done | sort | tail -n 1)"
-          if [ -z "$IMAGE" ]; then
-            echo "No supported image found in assets/images"
-            exit 1
-          fi
+          LOGO="assets/app-icons/box-app-icon.jpg"
+          test -s "$LOGO"
           mkdir -p android/app/src/main/res/drawable-nodpi
           rm -f android/app/src/main/res/drawable-nodpi/box_launcher_image.*
-          cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_image.png
-          echo "Using launcher image: $IMAGE"
+          magick "$LOGO" -resize 432x432^ -gravity center -extent 432x432 \
+            android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
+          test -s android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
+          echo "Applied approved Box logo: $LOGO"
 
       - name: Build release APK
         run: >-

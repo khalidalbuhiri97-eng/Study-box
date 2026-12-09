@@ -311,7 +311,7 @@ class _SignInPageState extends State<_SignInPage> {
                     ],
                   ),
                   clipBehavior: Clip.antiAlias,
-                  child: Image.asset('assets/images/box_logo.png', fit: BoxFit.contain),
+                  child: Image.asset('assets/images/box_logo.jpg', fit: BoxFit.contain),
                 ),
               ),
               const SizedBox(height: 14),
