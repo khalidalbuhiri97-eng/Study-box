@@ -42,20 +42,7 @@ jobs:
       - name: Prepare Box launcher image
         run: |
           set -euo pipefail
-          IMAGE="$(find assets/images -maxdepth 1 -type f | grep -Ei '\.(png|jpg|jpeg|webp)
-          test -n "$IMAGE"
-          mkdir -p android/app/src/main/res/drawable-nodpi
-          cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_image.png
-      - name: Build Android debug APK with dependency retry
-        run: |
-          set -euo pipefail
-          export GRADLE_OPTS="${GRADLE_OPTS:-} -Dorg.gradle.workers.max=2"
-          for attempt in 1 2 3; do
-            if flutter build apk --debug --no-pub; then exit 0; fi
-            if [ "$attempt" -lt 3 ]; then sleep 25; fi
-          done
-          exit 1
- | sort | tail -n 1)"
+          IMAGE="$(find assets/images -maxdepth 1 -type f | grep -E '\\.(png|jpg|jpeg|webp)$' | sort | tail -n 1)"
           test -n "$IMAGE"
           mkdir -p android/app/src/main/res/drawable-nodpi
           cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_image.png
