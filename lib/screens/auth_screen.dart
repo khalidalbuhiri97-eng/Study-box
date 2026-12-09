@@ -136,6 +136,8 @@ class _AuthScreenState extends State<AuthScreen> {
                               textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF59658E))),
                           const SizedBox(height: 22),
                           Card(
+                            elevation: 10,
+                            shadowColor: const Color(0x33075BFF),
                             child: Padding(
                               padding: const EdgeInsets.all(22),
                               child: Form(
@@ -242,9 +244,32 @@ class _AuthScreenState extends State<AuthScreen> {
                                       ),
                                     ],
                                     const SizedBox(height: 16),
-                                    SizedBox(
-                                      height: 54,
+                                    Container(
+                                      height: 56,
+                                      decoration: BoxDecoration(
+                                        gradient: const LinearGradient(
+                                          colors: [Color(0xFF173BFF), Color(0xFF00BDF2)],
+                                          begin: Alignment.centerLeft,
+                                          end: Alignment.centerRight,
+                                        ),
+                                        borderRadius: BorderRadius.circular(18),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: const Color(0xFF075BFF).withValues(alpha: .25),
+                                            blurRadius: 18,
+                                            offset: const Offset(0, 8),
+                                          ),
+                                        ],
+                                      ),
                                       child: FilledButton(
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor: Colors.transparent,
+                                          disabledBackgroundColor: Colors.transparent,
+                                          shadowColor: Colors.transparent,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(18),
+                                          ),
+                                        ),
                                         onPressed: _busy ? null : _submit,
                                         child: _busy
                                             ? const SizedBox(
