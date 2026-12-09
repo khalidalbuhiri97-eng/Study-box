@@ -20,7 +20,6 @@ migrate_working_dir/
 /android/.idea/*
 !/.idea/inspectionProfiles/
 !/.idea/modules.xml
-!/.idea/zulip.iml
 !/android/.idea/inspectionProfiles/
 
 # The .vscode folder contains launch configuration and tasks you configure in
@@ -61,6 +60,5 @@ app.*.map.json
 # Old scaffolding hack
 lib/credential_fixture.dart
 
-# Per-developer Lima VM config (references .lima/zulip-flutter.yaml via
-# `base:` and adds the workspace mount). See docs/howto/lima.md for usage.
+# Per-developer Lima VM configuration.
 /.lima/local.yaml
