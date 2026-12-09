@@ -49,7 +49,7 @@ jobs:
           IMAGE="assets/images/file_0000000082dc8211bb593306c1aecced.png"
           test -s "$IMAGE"
           mkdir -p android/app/src/main/res/drawable-nodpi
-          cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_foreground.png
+          cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_image.png
       - name: Build Shorebird Android release
         run: shorebird release android --artifact apk --flutter-version=3.50.2
       - name: Verify release APK
