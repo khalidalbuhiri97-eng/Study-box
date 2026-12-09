@@ -354,50 +354,82 @@ class _SignInPageState extends State<_SignInPage> {
                       ),
                       const SizedBox(height: 22),
                       if (signup) ...[
-                        TextField(
-                          controller: name,
-                          textDirection: TextDirection.rtl,
-                          decoration: const InputDecoration(
-                            labelText: 'الاسم',
-                            prefixIcon: Icon(Icons.person_outline_rounded),
+                        SizedBox(
+                          height: 56,
+                          child: TextField(
+                            controller: name,
+                            textDirection: TextDirection.rtl,
+                            decoration: const InputDecoration(
+                              isDense: true,
+                              constraints: BoxConstraints(minHeight: 56, maxHeight: 56),
+                              contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                              labelText: 'الاسم',
+                              prefixIcon: Icon(Icons.person_outline_rounded),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 13),
-                        TextField(
-                          controller: username,
+                        SizedBox(
+                          height: 56,
+                          child: TextField(
+                            controller: username,
+                            autocorrect: false,
+                            textDirection: TextDirection.ltr,
+                            decoration: const InputDecoration(
+                              isDense: true,
+                              constraints: BoxConstraints(minHeight: 56, maxHeight: 56),
+                              contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                              labelText: 'اسم المستخدم الفريد',
+                              hintText: '@username',
+                              prefixIcon: Icon(Icons.alternate_email_rounded),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Align(
+                          alignment: Alignment.centerRight,
+                          child: Text(
+                            'يبدأ بـ @، أحرف إنجليزية وأرقام وشرطة سفلية',
+                            textAlign: TextAlign.right,
+                            style: TextStyle(fontSize: 11, color: Color(0xFF59658E)),
+                          ),
+                        ),
+                        const SizedBox(height: 9),
+                      ],
+                      SizedBox(
+                        height: 56,
+                        child: TextField(
+                          controller: email,
+                          keyboardType: TextInputType.emailAddress,
                           autocorrect: false,
                           textDirection: TextDirection.ltr,
                           decoration: const InputDecoration(
-                            labelText: 'اسم المستخدم الفريد',
-                            hintText: '@username',
-                            helperText: 'يبدأ بـ @، أحرف إنجليزية وأرقام وشرطة سفلية',
-                            prefixIcon: Icon(Icons.alternate_email_rounded),
+                            isDense: true,
+                            constraints: BoxConstraints(minHeight: 56, maxHeight: 56),
+                            contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            labelText: 'البريد الإلكتروني',
+                            prefixIcon: Icon(Icons.mail_outline_rounded),
                           ),
-                        ),
-                        const SizedBox(height: 13),
-                      ],
-                      TextField(
-                        controller: email,
-                        keyboardType: TextInputType.emailAddress,
-                        autocorrect: false,
-                        textDirection: TextDirection.ltr,
-                        decoration: const InputDecoration(
-                          labelText: 'البريد الإلكتروني',
-                          prefixIcon: Icon(Icons.mail_outline_rounded),
                         ),
                       ),
                       const SizedBox(height: 13),
-                      TextField(
-                        controller: password,
-                        obscureText: hidePassword,
-                        textDirection: TextDirection.ltr,
-                        decoration: InputDecoration(
-                          labelText: 'كلمة المرور',
-                          prefixIcon: const Icon(Icons.lock_outline_rounded),
-                          suffixIcon: IconButton(
-                            tooltip: hidePassword ? 'إظهار كلمة المرور' : 'إخفاء كلمة المرور',
-                            onPressed: () => setState(() => hidePassword = !hidePassword),
-                            icon: Icon(hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                      SizedBox(
+                        height: 56,
+                        child: TextField(
+                          controller: password,
+                          obscureText: hidePassword,
+                          textDirection: TextDirection.ltr,
+                          decoration: InputDecoration(
+                            isDense: true,
+                            constraints: const BoxConstraints(minHeight: 56, maxHeight: 56),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            labelText: 'كلمة المرور',
+                            prefixIcon: const Icon(Icons.lock_outline_rounded),
+                            suffixIcon: IconButton(
+                              tooltip: hidePassword ? 'إظهار كلمة المرور' : 'إخفاء كلمة المرور',
+                              onPressed: () => setState(() => hidePassword = !hidePassword),
+                              icon: Icon(hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                            ),
                           ),
                         ),
                       ),
