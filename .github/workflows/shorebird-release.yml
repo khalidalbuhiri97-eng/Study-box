@@ -70,10 +70,10 @@ jobs:
           mkdir -p android/app/src/main/res/drawable-nodpi
           rm -f android/app/src/main/res/drawable-nodpi/box_launcher_image.*
           if command -v magick >/dev/null 2>&1; then
-            magick "$LOGO" -resize 432x432^ -gravity center -extent 432x432 \
+            magick "$LOGO" -channel R -evaluate Multiply 0.35 +channel -resize 432x432^ -gravity center -extent 432x432 \
               android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
           else
-            convert "$LOGO" -resize 432x432^ -gravity center -extent 432x432 \
+            convert "$LOGO" -channel R -evaluate Multiply 0.35 +channel -resize 432x432^ -gravity center -extent 432x432 \
               android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
           fi
           test -s android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
