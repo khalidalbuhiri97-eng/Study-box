@@ -316,15 +316,7 @@ class _SignInPageState extends State<_SignInPage> {
                     ],
                   ),
                   clipBehavior: Clip.antiAlias,
-                  child: ColorFiltered(
-                    colorFilter: const ColorFilter.matrix(<double>[
-                      0.35, 0, 0, 0, 0,
-                      0, 1, 0, 0, 0,
-                      0, 0, 1, 0, 0,
-                      0, 0, 0, 1, 0,
-                    ]),
-                    child: Image.asset('assets/images/box_logo.jpg', fit: BoxFit.contain),
-                  ),
+                  child: Image.asset('assets/images/box_logo.jpg', fit: BoxFit.contain),
                 ),
               ),
               const SizedBox(height: 14),
