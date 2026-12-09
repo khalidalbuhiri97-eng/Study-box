@@ -486,7 +486,7 @@ class _ChatsPageState extends State<_ChatsPage> {
     if (username == null || username.trim().length < 3) return;
     try {
       final db = BoxBackend.client;
-      final matches = await db.rpc('search_profiles_by_username', params: {
+      final matches = await db.rpc<List<dynamic>>('search_profiles_by_username', params: {
         'search_prefix': username.startsWith('@') ? username : '@' + username,
       });
       final profiles = (matches as List<dynamic>).cast<Map<String, dynamic>>();
@@ -502,7 +502,7 @@ class _ChatsPageState extends State<_ChatsPage> {
         if (mounted) _notify('لم يتم العثور على مستخدم بهذا الاسم.');
         return;
       }
-      final conversationId = await db.rpc('box_create_conversation', params: {
+      final conversationId = await db.rpc<String>('box_create_conversation', params: {
         'p_kind': 'direct',
         'p_title': null,
         'p_member_ids': [target['user_id']],
