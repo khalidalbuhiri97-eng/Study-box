@@ -55,25 +55,36 @@ jobs:
           test -s assets/app-icons/box-app-icon.jpg
           test -s assets/images/box_logo.jpg
 
-      - name: Install ImageMagick and create blue-cyan launcher icon
+      - name: Recolor Box logo to blue-cyan and create launcher icon
+        shell: bash
         run: |
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y imagemagick
+          for SOURCE in assets/images/box_logo.jpg assets/app-icons/box-app-icon.jpg; do
+            TEMP="${SOURCE%.jpg}-phase-one.jpg"
+            if command -v magick >/dev/null 2>&1; then
+              magick "$SOURCE" -colorspace HSL -channel R \
+                -fx 'u > 0.64 && u < 0.86 ? 0.63 : u' +channel \
+                -colorspace sRGB "$TEMP"
+            else
+              convert "$SOURCE" -colorspace HSL -channel R \
+                -fx 'u > 0.64 && u < 0.86 ? 0.63 : u' +channel \
+                -colorspace sRGB "$TEMP"
+            fi
+            test -s "$TEMP"
+            mv "$TEMP" "$SOURCE"
+          done
           mkdir -p android/app/src/main/res/drawable-nodpi
+          LOGO=assets/app-icons/box-app-icon.jpg
           if command -v magick >/dev/null 2>&1; then
-            magick assets/app-icons/box-app-icon.jpg \
-              -channel R -evaluate Multiply 0.35 +channel \
-              -resize 432x432^ -gravity center -extent 432x432 \
+            magick "$LOGO" -resize 432x432^ -gravity center -extent 432x432 \
               android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
           else
-            convert assets/app-icons/box-app-icon.jpg \
-              -channel R -evaluate Multiply 0.35 +channel \
-              -resize 432x432^ -gravity center -extent 432x432 \
+            convert "$LOGO" -resize 432x432^ -gravity center -extent 432x432 \
               android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
           fi
           test -s android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
-
       - name: Align SDK constraints with Shorebird stable Flutter
         run: |
           set -euo pipefail
