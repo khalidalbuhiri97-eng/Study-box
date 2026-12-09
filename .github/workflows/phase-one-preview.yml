@@ -65,11 +65,11 @@ jobs:
             TEMP="${SOURCE%.jpg}-phase-one.jpg"
             if command -v magick >/dev/null 2>&1; then
               magick "$SOURCE" -colorspace HSL -channel R \
-                -fx 'u > 0.64 && u < 0.86 ? 0.63 : u' +channel \
+                -fx 'u > 0.64 && u < 0.86 ? 0.63 + (u - 0.64) * 0.18 : u' +channel \
                 -colorspace sRGB "$TEMP"
             else
               convert "$SOURCE" -colorspace HSL -channel R \
-                -fx 'u > 0.64 && u < 0.86 ? 0.63 : u' +channel \
+                -fx 'u > 0.64 && u < 0.86 ? 0.63 + (u - 0.64) * 0.18 : u' +channel \
                 -colorspace sRGB "$TEMP"
             fi
             test -s "$TEMP"
