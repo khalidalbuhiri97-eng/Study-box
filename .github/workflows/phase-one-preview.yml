@@ -91,6 +91,22 @@ jobs:
           sed -i "s/sdk: '>=3.15.0-71.0.dev <4.0.0'/sdk: '>=3.14.2 <4.0.0'/" pubspec.yaml
           sed -i "s/flutter: '>=3.50.0-1.0.pre-219'/flutter: '>=3.50.2'/" pubspec.yaml
 
+      - name: Exclude unused font bundles from the phase-one preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("pubspec.yaml")
+          content = path.read_text()
+          start = content.find("\n  fonts:\n")
+          end = content.find("\npatrol:\n", start)
+          if start < 0 or end < 0:
+              raise SystemExit("Could not locate the Flutter fonts section safely")
+          path.write_text(content[:start] + content[end:])
+          print("Removed only the font asset declarations for this preview build.")
+          PY
+
       - name: Build and publish Shorebird preview release (ARM64 only)
         run: |
           set -euo pipefail
