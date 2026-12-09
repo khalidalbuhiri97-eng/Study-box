@@ -124,7 +124,10 @@ class _AuthScreenState extends State<AuthScreen> {
                                 ),
                               ],
                             ),
-                            child: const Icon(Icons.all_inbox_rounded, color: Colors.white, size: 48),
+                            child: Image.asset(
+                              'assets/images/file_0000000082dc8211bb593306c1aecced.png',
+                              fit: BoxFit.contain,
+                            ),
                           ),
                           const SizedBox(height: 14),
                           const Text('Box', style: TextStyle(fontSize: 36, fontWeight: FontWeight.w900)),
