@@ -386,21 +386,16 @@ class _RecordsPageState extends State<_RecordsPage> {
                         separatorBuilder: (_, __) => const SizedBox(height: 9),
                         itemBuilder: (context, index) {
                           final row = _rows[index];
-                          String subtitle;
-                          switch (widget.kind) {
-                            case _RecordKind.tasks:
-                              subtitle = (row['status'] == 'done' ? 'مكتملة' : 'قيد المتابعة') +
-                                  ' • ' + (row['description'] ?? '').toString();
-                            case _RecordKind.calendar:
-                              subtitle = (row['starts_at'] ?? '').toString() +
-                                  ' • ' + (row['description'] ?? '').toString();
-                            case _RecordKind.exams:
-                              subtitle = (row['starts_at'] ?? '').toString() +
-                                  ' • ' + (row['subject'] ?? '').toString();
-                            case _RecordKind.alerts:
-                              subtitle = (row['trigger_at'] ?? '').toString() +
-                                  ' • ' + (row['body'] ?? '').toString();
-                          }
+                          final subtitle = switch (widget.kind) {
+                            _RecordKind.tasks => (row['status'] == 'done' ? 'مكتملة' : 'قيد المتابعة') +
+                                ' • ' + (row['description'] ?? '').toString(),
+                            _RecordKind.calendar => (row['starts_at'] ?? '').toString() +
+                                ' • ' + (row['description'] ?? '').toString(),
+                            _RecordKind.exams => (row['starts_at'] ?? '').toString() +
+                                ' • ' + (row['subject'] ?? '').toString(),
+                            _RecordKind.alerts => (row['trigger_at'] ?? '').toString() +
+                                ' • ' + (row['body'] ?? '').toString(),
+                          };
                           return Card(
                             child: ListTile(
                               leading: widget.kind == _RecordKind.tasks
