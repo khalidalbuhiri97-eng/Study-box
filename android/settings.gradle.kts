@@ -12,7 +12,7 @@ pluginManagement {
 
     repositories {
         google()
-        // Resolve Kotlin artifacts only from Google's Maven Central mirror.
+        // Resolve Kotlin artifacts only from Google's Maven Central mirror before Maven Central and the Plugin Portal.
         // This prevents Gradle Plugin Portal from redirecting Kotlin BOM requests
         // to repo.maven.apache.org, which has returned HTTP 429 in CI.
         exclusiveContent {
@@ -25,7 +25,6 @@ pluginManagement {
                 includeGroupByRegex("org\\.jetbrains\\.kotlin(\\..*)?")
             }
         }
-        google()
         mavenCentral()
         gradlePluginPortal()
     }
