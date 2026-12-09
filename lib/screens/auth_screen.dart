@@ -125,7 +125,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               ],
                             ),
                             child: Image.asset(
-                              'assets/images/file_0000000082dc8211bb593306c1aecced.png',
+                              'assets/images/box_logo.png',
                               fit: BoxFit.contain,
                             ),
                           ),
