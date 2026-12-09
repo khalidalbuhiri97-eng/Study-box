@@ -489,7 +489,7 @@ class _ChatsPageState extends State<_ChatsPage> {
       final matches = await db.rpc<List<dynamic>>('search_profiles_by_username', params: {
         'search_prefix': username.startsWith('@') ? username : '@' + username,
       });
-      final profiles = (matches as List<dynamic>).cast<Map<String, dynamic>>();
+      final profiles = matches.cast<Map<String, dynamic>>();
       final currentId = db.auth.currentUser!.id;
       Map<String, dynamic>? target;
       for (final profile in profiles) {
