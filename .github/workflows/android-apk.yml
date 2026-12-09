@@ -34,16 +34,22 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick
-
+      
       - name: Apply the approved Box logo to Android launcher
         shell: bash
         run: |
+          set -euo pipefail
           LOGO="assets/app-icons/box-app-icon.jpg"
           test -s "$LOGO"
           mkdir -p android/app/src/main/res/drawable-nodpi
           rm -f android/app/src/main/res/drawable-nodpi/box_launcher_image.*
-          magick "$LOGO" -resize 432x432^ -gravity center -extent 432x432 \
-            android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
+          if command -v magick >/dev/null 2>&1; then
+            magick "$LOGO" -resize 432x432^ -gravity center -extent 432x432 \
+              android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
+          else
+            convert "$LOGO" -resize 432x432^ -gravity center -extent 432x432 \
+              android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
+          fi
           test -s android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
           echo "Applied approved Box logo: $LOGO"
 

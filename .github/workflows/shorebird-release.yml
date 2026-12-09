@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - 'pubspec.yaml'
+      - '.github/workflows/shorebird-release.yml'
       - 'android/settings.gradle.kts'
       - 'android/build.gradle.kts'
       - 'android/app/build.gradle.kts'
@@ -55,22 +56,28 @@ jobs:
           test -f shorebird.yaml
           grep -Eq '^app_id:[[:space:]]*[0-9a-fA-F-]+' shorebird.yaml
 
-      - name: Prepare the current Box launcher image
+      - name: Install ImageMagick
         run: |
-          IMAGE="$(find assets/images -maxdepth 1 -type f | while IFS= read -r file; do
-            case "$file" in
-              *.png|*.PNG|*.jpg|*.JPG|*.jpeg|*.JPEG|*.webp|*.WEBP) echo "$file" ;;
-            esac
-          done | sort | tail -n 1)"
-          if [ -z "$IMAGE" ]; then
-            echo "No supported image found in assets/images"
-            exit 1
-          fi
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+      
+      - name: Apply the approved Box logo to Android launcher
+        shell: bash
+        run: |
+          set -euo pipefail
+          LOGO="assets/app-icons/box-app-icon.jpg"
+          test -s "$LOGO"
           mkdir -p android/app/src/main/res/drawable-nodpi
           rm -f android/app/src/main/res/drawable-nodpi/box_launcher_image.*
-          cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_image.png
-          echo "Using launcher image: $IMAGE"
-
+          if command -v magick >/dev/null 2>&1; then
+            magick "$LOGO" -resize 432x432^ -gravity center -extent 432x432 \
+              android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
+          else
+            convert "$LOGO" -resize 432x432^ -gravity center -extent 432x432 \
+              android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
+          fi
+          test -s android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
+          echo "Applied approved Box logo: $LOGO"
       - name: Align SDK constraints with Shorebird stable Flutter
         run: |
           # Shorebird supports stable Flutter releases, not the upstream beta/main SDK pin.

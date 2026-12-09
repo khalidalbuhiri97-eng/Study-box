@@ -10,7 +10,7 @@ import 'icons.dart';
 import 'page.dart';
 
 Uri _releaseNotesUrl(String version) =>
-  Uri.parse('https://github.com/zulip/zulip-flutter/releases/tag/v$version');
+  Uri.parse('https://github.com/khalidalbuhiri97-eng/Study-box/releases');
 
 class AboutZulipPage extends StatelessWidget {
   const AboutZulipPage({super.key});
@@ -24,7 +24,7 @@ class AboutZulipPage extends StatelessWidget {
     final zulipLocalizations = ZulipLocalizations.of(context);
     final version = ZulipBinding.instance.syncPackageInfo?.version;
     return Scaffold(
-      appBar: AppBar(title: Text(zulipLocalizations.aboutPageTitle)),
+      appBar: AppBar(title: const Text('حول Box')),
       body: SingleChildScrollView(
         child: SafeArea(
           minimum: const EdgeInsets.all(8), // ListView pads vertical
