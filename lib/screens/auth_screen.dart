@@ -133,7 +133,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           const Text('Box', style: TextStyle(fontSize: 36, fontWeight: FontWeight.w900, color: Colors.white)),
                           const SizedBox(height: 5),
                           const Text('مساحتك للتواصل والتنظيم في مكان واحد',
-                              textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF59658E))),
+                              textAlign: TextAlign.center, style: TextStyle(color: Colors.white.withValues(alpha: .9))),
                           const SizedBox(height: 22),
                           Card(
                             color: Colors.white,
