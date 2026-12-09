@@ -56,11 +56,37 @@ jobs:
           test -f shorebird.yaml
           grep -Eq '^app_id:[[:space:]]*[0-9a-fA-F-]+' shorebird.yaml
 
-      - name: Install ImageMagick
+      - name: Recolor Box logo to blue-cyan and create launcher icon
+        shell: bash
         run: |
+          set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y imagemagick
-      
+          for SOURCE in assets/images/box_logo.jpg assets/app-icons/box-app-icon.jpg; do
+            TEMP="${SOURCE%.jpg}-blue.jpg"
+            if command -v magick >/dev/null 2>&1; then
+              magick "$SOURCE" -colorspace HSL -channel R \
+                -fx 'u > 0.64 && u < 0.86 ? 0.63 : u' +channel \
+                -colorspace sRGB "$TEMP"
+            else
+              convert "$SOURCE" -colorspace HSL -channel R \
+                -fx 'u > 0.64 && u < 0.86 ? 0.63 : u' +channel \
+                -colorspace sRGB "$TEMP"
+            fi
+            test -s "$TEMP"
+            mv "$TEMP" "$SOURCE"
+          done
+          LOGO="assets/app-icons/box-app-icon.jpg"
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          if command -v magick >/dev/null 2>&1; then
+            magick "$LOGO" -resize 432x432^ -gravity center -extent 432x432 \
+              android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
+          else
+            convert "$LOGO" -resize 432x432^ -gravity center -extent 432x432 \
+              android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
+          fi
+          test -s android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
+          echo "Applied blue-cyan Box icon: $LOGO"
       - name: Apply the approved Box logo to Android launcher
         shell: bash
         run: |
