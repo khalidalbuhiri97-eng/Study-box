@@ -12,7 +12,6 @@ import '../model/store.dart';
 import 'about_zulip.dart';
 import 'dialog.dart';
 import 'home.dart';
-import 'login.dart';
 import 'page.dart';
 import 'store.dart';
 import 'theme.dart';
@@ -219,16 +218,6 @@ class _ZulipAppState extends State<ZulipApp> with WidgetsBindingObserver {
       else
         HomePage.buildRoute(accountId: lastVisitedAccountId),
     ];
-  }
-
-  @override
-  Future<bool> didPushRouteInformation(routeInformation) async {
-    switch (routeInformation.uri) {
-      case Uri(scheme: 'zulip', host: 'login') && var url:
-        await LoginPage.handleWebAuthUrl(url);
-        return true;
-    }
-    return super.didPushRouteInformation(routeInformation);
   }
 
   @override
@@ -496,10 +485,6 @@ class ChooseAccountPage extends StatelessWidget {
                         subtitle: Text(account.email)),
                   ]))),
                 const SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: () => Navigator.push(context,
-                    AddAccountPage.buildRoute()),
-                  child: Text(zulipLocalizations.chooseAccountButtonAddAnAccount)),
               ]))))));
   }
 }
