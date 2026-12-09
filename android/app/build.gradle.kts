@@ -10,9 +10,7 @@ plugins {
 val localProperties = Properties()
 val localPropertiesFile = rootProject.file("local.properties")
 if (localPropertiesFile.exists()) {
-    localPropertiesFile.reader(Charsets.UTF_8).use { reader ->
-        localProperties.load(reader)
-    }
+    localPropertiesFile.reader(Charsets.UTF_8).use { reader -> localProperties.load(reader) }
 }
 
 val keystoreProperties: Properties? = try {
@@ -25,60 +23,39 @@ val keystoreProperties: Properties? = try {
 
 android {
     namespace = "com.box.app"
-
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
-
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-
     defaultConfig {
         applicationId = "com.box.app"
         minSdk = 26
         targetSdk = flutter.targetSdkVersion
-        // These are synced to local.properties from pubspec.yaml by the flutter tool.
         versionCode = localProperties.getProperty("flutter.versionCode").toInt()
         versionName = localProperties.getProperty("flutter.versionName")
-
-        testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"
-        testInstrumentationRunnerArguments["clearPackageData"] = "true"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-
     signingConfigs {
         create("release") {
             if (project.hasProperty("signed")) {
-                if (keystoreProperties == null) {
-                    throw GradleException(
-                            "Missing signing config, but signing requested (-Psigned).  Did you want an unsigned build?")
-                }
+                if (keystoreProperties == null) throw GradleException("Missing signing config.")
                 storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
-                if (!storeFile!!.exists()) {
-                    throw GradleException(
-                            "Keystore file missing, but signing requested (-Psigned).  Did you want an unsigned build?")
-                }
+                if (!storeFile!!.exists()) throw GradleException("Release keystore file does not exist.")
                 storePassword = keystoreProperties.getProperty("storePassword")
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
             }
         }
     }
-
     buildTypes {
         release {
-            signingConfig = if (project.hasProperty("signed"))
-                    signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            signingConfig = if (project.hasProperty("signed")) signingConfigs.getByName("release")
+                else signingConfigs.getByName("debug")
         }
     }
-
-    testOptions {
-        execution = "ANDROIDX_TEST_ORCHESTRATOR"
-    }
-
     lint {
-        // For docs on options available here:
-        //   https://developer.android.com/reference/tools/gradle-api/8.5/com/android/build/api/dsl/Lint
         checkAllWarnings = true
         warningsAsErrors = true
         baseline = file("lint-baseline.xml")
@@ -86,30 +63,11 @@ android {
         disable += "GradleDependency"
     }
 }
-
 kotlin {
-    compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-    }
+    compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 }
 }
-
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>().configureEach {
-    // Compile Kotlin with `-Werror`... but only in release builds, so that it
-    // doesn't get in the way of quick local experiments for debugging.
-    //
-    // The string-searching makes this a bit of a mess, but it works.
-    // Better would be if we can add this to android.buildTypes.release above;
-    // but on a first attempt that didn't work (it affected debug builds too).
-    compilerOptions.allWarningsAsErrors = name.contains("Release")
-}
-
-flutter {
-    source = "../.."
-}
-
+flutter { source = "../.." }
 dependencies {
     implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
     implementation("com.google.firebase:firebase-analytics")
-
-    androidTestUtil("androidx.test:orchestrator:1.5.1")
 }
