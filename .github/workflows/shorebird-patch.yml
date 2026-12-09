@@ -43,6 +43,27 @@ jobs:
         with:
           cache: true
 
+      - name: Install Flutter SDK for Gradle wrapper templates
+        run: tools/ci/clone-flutter-sdk
+
+      - name: Restore missing Gradle wrapper files
+        shell: bash
+        run: |
+          TEMPLATE="$HOME/flutter/packages/flutter_tools/templates/app/android.tmpl"
+          for FILE in gradlew gradlew.bat gradle/wrapper/gradle-wrapper.jar; do
+            if [ ! -f "android/$FILE" ]; then
+              if [ ! -f "$TEMPLATE/$FILE" ]; then
+                echo "Missing Flutter Gradle wrapper template: $TEMPLATE/$FILE"
+                exit 1
+              fi
+              mkdir -p "android/$(dirname "$FILE")"
+              cp "$TEMPLATE/$FILE" "android/$FILE"
+            fi
+          done
+          chmod +x android/gradlew
+          test -s android/gradle/wrapper/gradle-wrapper.jar
+          test -x android/gradlew
+
       - name: Verify patch prerequisites
         run: |
           test -n "$SHOREBIRD_TOKEN"
