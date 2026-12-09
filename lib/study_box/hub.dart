@@ -369,7 +369,7 @@ class _SignInPageState extends State<_SignInPage> {
                             style: const TextStyle(color: Color(0xFF172344), fontSize: 16),
                             expands: false,
                             textDirection: TextDirection.rtl,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               filled: true,
                               fillColor: Color(0xFFF3F6FF),
                               isDense: false,
@@ -393,7 +393,7 @@ class _SignInPageState extends State<_SignInPage> {
                             expands: false,
                             autocorrect: false,
                             textDirection: TextDirection.ltr,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               filled: true,
                               fillColor: Color(0xFFF3F6FF),
                               isDense: false,
@@ -429,7 +429,7 @@ class _SignInPageState extends State<_SignInPage> {
                           keyboardType: TextInputType.emailAddress,
                           autocorrect: false,
                           textDirection: TextDirection.ltr,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             filled: true,
                             fillColor: Color(0xFFF3F6FF),
                             isDense: false,
