@@ -5,9 +5,9 @@ arb-dir: assets/l10n
 output-dir: lib/generated/l10n
 template-arb-file: app_en.arb
 required-resource-attributes: true
-output-localization-file: zulip_localizations.dart
+output-localization-file: box_localizations.dart
 untranslated-messages-file: build/untranslated_messages.json
-output-class: ZulipLocalizations
+output-class: BoxLocalizations
 preferred-supported-locales: [ en ]
 nullable-getter: false
 header: |
