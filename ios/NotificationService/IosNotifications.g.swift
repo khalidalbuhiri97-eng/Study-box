@@ -337,7 +337,7 @@ class IosNotificationsPigeonCodec: FlutterStandardMessageCodec, @unchecked Senda
 /// Exposes an API from Dart code which can be called from Swift code.
 ///
 /// An implementation of this interface should be passed to
-/// [ZulipBinding.instance.setupIosNotifFlutterApi] (which wraps
+/// [BoxBinding.instance.setupIosNotifFlutterApi] (which wraps
 /// [IosNotifFlutterApi.setUp]) to initialize this Pigeon API.
 ///
 /// Generated protocol from Pigeon that represents Flutter messages that can be called from Swift.
@@ -375,7 +375,7 @@ class IosNotifFlutterApi: IosNotifFlutterApiProtocol {
   ///
   /// See docs: https://developer.apple.com/documentation/usernotifications/unnotificationserviceextension/didreceive(_:withcontenthandler:)
   func didReceivePushNotification(content contentArg: NotificationContent, completion: @escaping (Result<ImprovedNotificationContent, PigeonError>) -> Void) {
-    let channelName: String = "dev.flutter.pigeon.zulip.IosNotifFlutterApi.didReceivePushNotification\(messageChannelSuffix)"
+    let channelName: String = "dev.flutter.pigeon.box.IosNotifFlutterApi.didReceivePushNotification\(messageChannelSuffix)"
     let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
     channel.sendMessage([contentArg] as [Any?]) { response in
       guard let listResponse = response as? [Any?] else {
