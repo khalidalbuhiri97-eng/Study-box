@@ -1,10 +1,10 @@
 # Box
 
-تطبيق Box الأصلي لأجهزة Android مبني باستخدام Flutter وDart، مع خدمات Supabase للمصادقة والبيانات والتخزين والمحادثات.
+تطبيق Box للمراسلة والتنظيم، بواجهة أصلية مكتوبة بالكامل بـ Flutter وDart، مع خدمات Supabase للمصادقة والبيانات والتخزين والمحادثات. لا يعتمد التطبيق على React أو Node.js.
 
 ## التقنيات
 
-- Flutter وDart مع واجهات Material UI الحديثة.
+- Flutter وDart فقط لواجهة التطبيق ومنطق الهاتف؛ لا React ولا Node.js ضمن تشغيل التطبيق.
 - Supabase Auth وقاعدة PostgreSQL الحالية.
 - Supabase Storage للملفات.
 - محادثات Box الفورية عبر Supabase Realtime.
