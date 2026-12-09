@@ -17,7 +17,7 @@ permissions:
 
 concurrency:
   group: box-phase-one-preview
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 env:
   SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
