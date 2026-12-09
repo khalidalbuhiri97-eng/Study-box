@@ -343,7 +343,7 @@ class _RecordsPageState extends State<_RecordsPage> {
       await BoxBackend.client.from('tasks').update({
         'status': done ? 'todo' : 'done',
         'completed_at': done ? null : DateTime.now().toIso8601String(),
-      }).eq('id', row['id']);
+      }).eq('id', row['id'].toString());
       await _load();
     } catch (error) {
       if (mounted) _notify('تعذر تحديث المهمة: ' + error.toString());
