@@ -75,6 +75,23 @@ jobs:
           sed -i "s/flutter: '>=3.50.0-1.0.pre-219'/flutter: '>=3.50.2'/" pubspec.yaml
           grep -A3 '^environment:' pubspec.yaml
 
+      - name: Pre-resolve Gradle dependencies with retry
+        shell: bash
+        run: |
+          # Maven Central can temporarily return HTTP 429. Warm the exact
+          # Android Gradle configuration before Shorebird invokes its build.
+          for attempt in 1 2 3 4 5; do
+            echo "Gradle dependency warm-up attempt $attempt/5"
+            if (cd android && ./gradlew --no-daemon help); then
+              exit 0
+            fi
+            if [ "$attempt" -lt 5 ]; then
+              sleep $((attempt * 20))
+            fi
+          done
+          echo "Gradle dependency resolution failed after 5 attempts"
+          exit 1
+
       - name: Publish latest Android patch
         uses: shorebirdtech/shorebird-patch@v1
         with:
