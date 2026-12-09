@@ -30,16 +30,13 @@ jobs:
           cache: true
       - name: Resolve dependencies
         run: flutter pub get
-      - name: Prepare Box launcher image
-        shell: bash
+      - name: Prepare exact Box launcher image
         run: |
           set -euo pipefail
-          IMAGE="$(find assets/images -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) | sort | tail -n 1)"
-          test -n "$IMAGE"
+          IMAGE="assets/images/file_0000000082dc8211bb593306c1aecced.png"
+          test -s "$IMAGE"
           mkdir -p android/app/src/main/res/drawable-nodpi
-          rm -f android/app/src/main/res/drawable-nodpi/box_launcher_image.*
-          cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_image.png
-          echo "Launcher image: $IMAGE"
+          cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_foreground.png
       - name: Build release APK with dependency retry
         run: |
           set -euo pipefail
