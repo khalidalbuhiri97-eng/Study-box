@@ -94,7 +94,7 @@ class _AuthScreenState extends State<AuthScreen> {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFE4EDFF), Color(0xFFF9FAFF), Color(0xFFEDE8FF)],
+              colors: [Color(0xFFD8E7FF), Color(0xFFFAFCFF), Color(0xFFE7E1FF)],
             ),
           ),
           child: SafeArea(
@@ -111,15 +111,15 @@ class _AuthScreenState extends State<AuthScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            width: 88,
-                            height: 88,
+                            width: 104,
+                            height: 104,
                             decoration: BoxDecoration(
                               color: const Color(0xFF071A4B),
-                              borderRadius: BorderRadius.circular(26),
+                              borderRadius: BorderRadius.circular(30),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF244A9B).withValues(alpha: .2),
-                                  blurRadius: 24,
+                                  color: const Color(0xFF075BFF).withValues(alpha: .28),
+                                  blurRadius: 30,
                                   offset: const Offset(0, 10),
                                 ),
                               ],
