@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: box-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   analyze-test-build:
     name: Analyze, test and Android build
@@ -40,5 +44,11 @@ jobs:
           test -n "$IMAGE"
           mkdir -p android/app/src/main/res/drawable-nodpi
           cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_image.png
-      - name: Build Android debug APK
-        run: flutter build apk --debug
+      - name: Build Android debug APK with dependency retry
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if flutter build apk --debug --no-pub --max-workers=2; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then sleep 25; fi
+          done
+          exit 1
