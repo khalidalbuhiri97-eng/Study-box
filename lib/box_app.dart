@@ -75,7 +75,7 @@ class _BootstrapGateState extends State<_BootstrapGate> {
     _initialization = BoxBackend.initialize();
   }
 
-  void _retry() => setState(() => _initialization = BoxBackend.initialize(force: true));
+  void _retry() => setState(() => _initialization = BoxBackend.initialize());
 
   @override
   Widget build(BuildContext context) => FutureBuilder<void>(
