@@ -145,6 +145,7 @@ flutter:
 
   assets:
     - assets/images/box_logo.jpg
+    - assets/app-icons/box-app-icon.jpg
     - assets/KaTeX/LICENSE
     - assets/Noto_Color_Emoji/LICENSE
     - assets/Pygments/AUTHORS.txt
