@@ -282,7 +282,6 @@ void main() {
         ..top.isGreaterThan(1 / 3 * screenHeight)
         ..bottom.isLessThan(2 / 3 * screenHeight);
 
-
     });
 
     testWidgets('with no accounts, the legacy Zulip sign-up action is absent', (tester) async {
