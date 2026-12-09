@@ -66,7 +66,7 @@ class _DashboardPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('مساحتك في Box', style: TextStyle(color: Color(0xFF65718F))),
+                      const Text('مرحباً بك في Box', style: TextStyle(color: Color(0xFF65718F))),
                       const SizedBox(height: 4),
                       Text(name?.isNotEmpty == true ? 'مرحباً، $name' : 'مرحباً بك',
                           style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900)),
@@ -98,13 +98,13 @@ class _DashboardPage extends StatelessWidget {
                   Text('كل ما تحتاجه في مكان واحد',
                       style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
                   SizedBox(height: 8),
-                  Text('نظّم مهامك، تابع مواعيدك، وتواصل مع مجموعتك الدراسية.',
+                  Text('تواصل، شارك الملفات، ونظّم يومك من مكان واحد.',
                       style: TextStyle(color: Colors.white, height: 1.5)),
                 ],
               ),
             ),
             const SizedBox(height: 24),
-            const Text('مساحتك الدراسية', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+            const Text('مساحتك وأدواتك', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
             const SizedBox(height: 12),
             GridView.builder(
               shrinkWrap: true,
@@ -129,8 +129,8 @@ class _DashboardPage extends StatelessWidget {
             const SizedBox(height: 10),
             const _QuickTip(
               icon: Icons.groups_2_outlined,
-              title: 'تواصل مع مجموعتك',
-              detail: 'استخدم المحادثات للوصول إلى زملائك ومشاركة الملفات.',
+              title: 'ابقَ على تواصل',
+              detail: 'ابدأ محادثة فردية أو جماعية وشارك ما تحتاجه بسهولة.',
             ),
             const SizedBox(height: 10),
             const _QuickTip(
