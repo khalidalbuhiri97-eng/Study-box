@@ -9,7 +9,7 @@ import '../api/model/model.dart';
 ///
 /// Use these with the [Icon] widget, in the same way as one uses
 /// the members of the [Icons] class from Flutter's Material library.
-abstract final class BoxIcons {
+abstract final class ZulipIcons {
   // Generated code; do not edit.
   //
   // To add a new icon, or otherwise edit the set of icons:
@@ -240,9 +240,6 @@ abstract final class BoxIcons {
 
   // END GENERATED ICON DATA
 }
-
-/// Compatibility alias for existing app code while all call sites migrate.
-typedef ZulipIcons = BoxIcons;
 
 IconData iconDataForStream(ZulipStream stream) {
   // TODO: these icons aren't quite right yet;
