@@ -2,19 +2,14 @@ name: Shorebird Android Release
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - '.github/workflows/shorebird-release.yml'
-      - 'lib/**'
-      - 'assets/**'
-      - 'pubspec.yaml'
-      - 'pubspec.lock'
-      - 'android/**'
+
 
 permissions:
   contents: read
+
+concurrency:
+  group: box-shorebird-release
+  cancel-in-progress: false
 
 env:
   SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
@@ -23,6 +18,7 @@ jobs:
   release:
     name: Build and publish Shorebird APK
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash
