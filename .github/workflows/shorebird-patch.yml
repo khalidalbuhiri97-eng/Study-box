@@ -2,9 +2,19 @@ name: Shorebird Android Patch
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'lib/**'
+      - 'assets/**'
 
 permissions:
   contents: read
+
+concurrency:
+  group: box-shorebird-patch
+  cancel-in-progress: false
 
 env:
   SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
@@ -13,6 +23,7 @@ jobs:
   patch:
     name: Publish an over-the-air Box update
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
