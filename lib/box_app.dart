@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' as fl;
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthState;
 import 'screens/auth_screen.dart';
 import 'screens/home_screen.dart';
 import 'services/box_backend.dart';
