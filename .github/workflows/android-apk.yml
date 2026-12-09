@@ -1,72 +1,78 @@
-name: Android APK
+name: Box Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-      - feature/study-box-supabase-integration
-  pull_request:
-
+    branches: [main]
 permissions:
   contents: read
 
+concurrency:
+  group: box-android-release-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-apk:
-    name: Build Box Android APK
+    name: Build and verify Box APK
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
-
-      - name: Set up JDK
-        uses: actions/setup-java@v5
+      - uses: actions/setup-java@v5
         with:
-          java-version: '17'
           distribution: temurin
-
-      - name: Install Flutter SDK
-        run: tools/ci/clone-flutter-sdk
-
-      - name: Resolve dependencies
-        run: flutter pub get
-
-      - name: Use the latest Box image from assets/images
+          java-version: '17'
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Install Android NDK with retry
         shell: bash
         run: |
-          IMAGE="$(find assets/images -maxdepth 1 -type f | while IFS= read -r file; do
-            case "$file" in
-              *.png|*.PNG|*.jpg|*.JPG|*.jpeg|*.JPEG|*.webp|*.WEBP) echo "$file" ;;
-            esac
-          done | sort | tail -n 1)"
-          if [ -z "$IMAGE" ]; then
-            echo "No supported image found in assets/images"
-            exit 1
-          fi
-          mkdir -p android/app/src/main/res/drawable-nodpi
-          rm -f android/app/src/main/res/drawable-nodpi/box_launcher_image.*
-          cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_image.png
-          echo "Using launcher image: $IMAGE"
-
-      - name: Build release APK
-        run: >-
-          flutter build apk --release
-          --dart-define=BOX_FIREBASE_API_KEY="${{ secrets.BOX_FIREBASE_API_KEY }}"
-          --dart-define=BOX_FIREBASE_APP_ID="${{ secrets.BOX_FIREBASE_APP_ID }}"
-          --dart-define=BOX_FIREBASE_SENDER_ID="${{ secrets.BOX_FIREBASE_SENDER_ID }}"
-          --dart-define=BOX_FIREBASE_PROJECT_ID="${{ secrets.BOX_FIREBASE_PROJECT_ID }}"
-
-      - name: Verify APK package and output
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Android SDK path is not set}}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+          for attempt in 1 2 3; do
+            if "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "ndk;28.2.13676358"; then
+              break
+            fi
+            rm -rf "$SDK_ROOT/ndk/28.2.13676358"
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 20)); fi
+          done
+          test -d "$SDK_ROOT/ndk/28.2.13676358"
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Prepare exact Box launcher image
         run: |
+          set -euo pipefail
+          IMAGE="assets/images/file_0000000082dc8211bb593306c1aecced.png"
+          test -s "$IMAGE"
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_image.png
+      - name: Build release APK with dependency retry
+        run: |
+          set -euo pipefail
+          export GRADLE_OPTS="${GRADLE_OPTS:-} -Dorg.gradle.workers.max=2"
+          for attempt in 1 2 3; do
+            if flutter build apk --release --no-pub; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then sleep 30; fi
+          done
+          exit 1
+      - name: Verify APK package id
+        run: |
+          set -euo pipefail
           APK=build/app/outputs/flutter-apk/app-release.apk
           test -s "$APK"
-          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME}}"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           AAPT="$(find "$SDK_ROOT/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
-          "$AAPT" dump badging "$APK" | grep -E "^package:|^application-label:"
+          "$AAPT" dump badging "$APK" | grep -F "name='com.box.app'"
           ls -lh "$APK"
-
-      - name: Upload installable Android APK
-        uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v6
         with:
           name: box-android-apk
           path: build/app/outputs/flutter-apk/app-release.apk

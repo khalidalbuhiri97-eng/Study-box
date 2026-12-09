@@ -357,13 +357,13 @@ class PigeonEventSink<ReturnType> {
 /// On Android, emits [AndroidNotificationTapEvent] when the initial launch
 /// intent (`MainActivity.intent`) or the intent received via
 /// `MainActivity.onNewIntent` is an ACTION_VIEW intent and the associated
-/// data URL has the "zulip" scheme, and "notification" authority. The
+/// data URL has the "box" scheme, and "notification" authority. The
 /// emitted event will carry the intent data URL.
 class NotificationTapEventsStreamHandler: PigeonEventChannelWrapper<NotificationTapEvent> {
   static func register(with messenger: FlutterBinaryMessenger,
                       instanceName: String = "",
                       streamHandler: NotificationTapEventsStreamHandler) {
-    var channelName = "dev.flutter.pigeon.zulip.NotificationEventChannelApi.notificationTapEvents"
+    var channelName = "dev.flutter.pigeon.box.NotificationEventChannelApi.notificationTapEvents"
     if !instanceName.isEmpty {
       channelName += ".\(instanceName)"
     }

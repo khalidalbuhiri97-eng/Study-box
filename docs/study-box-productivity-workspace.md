@@ -1,35 +1,35 @@
-# Box productivity workspace
+# Box communication and productivity workspace
 
-This phase adds a Flutter entry point from the existing Zulip-derived main menu to the Box personal workspace.
+Box is a general-purpose messaging and organization app built with native Flutter/Dart screens.
 
-## Available modules
+## Main areas
 
-- **Chat:** the existing Zulip messaging client is preserved and remains available from the app's normal messaging flow.
+- **Chat:** Box conversations and direct/group messaging.
 - **Tasks:** create, list, prioritize, complete, and delete personal tasks.
-- **Calendar:** create and list personal appointments/events.
-- **Exams:** schedule exams with subject, notes, date and time; mark them complete.
-- **Alerts:** create and list in-app alert records with a scheduled trigger timestamp.
-- **Files:** upload, list, open via short-lived signed URL, and delete private files in the `study-box-files` bucket. The UI enforces the 50 MiB per-file limit.
+- **Calendar:** create and list personal appointments and events.
+- **Exams:** schedule exams with subject, notes, date and time as an optional study tool.
+- **Alerts:** create in-app reminders with scheduled trigger timestamps.
+- **Files:** upload, list, open via short-lived signed URL, and delete private files in the `study-box-files` bucket.
 
-All productivity records are written to the signed-in user's rows in Supabase. The database RLS policies remain the authorization boundary. The app never uses a service-role key.
+Productivity records are scoped to the signed-in user's Supabase identity. Database RLS remains the authorization boundary. The app never uses a service-role key.
 
 ## Authentication and administrators
 
 The workspace provides Supabase email/password sign-in and self-registration. If email confirmation is enabled in Supabase Auth, new users must confirm their address before signing in.
 
-An account with the `admin` role sees the administrator action in the workspace toolbar and can provision user or admin accounts through the protected `admin-provision-user` Edge Function. The first administrator still needs a one-time bootstrap after their self-registration; do not grant the role from the mobile client.
+An account with the `admin` role can provision user or admin accounts through the protected `admin-provision-user` Edge Function. The first administrator requires a one-time bootstrap after registration; never grant this role from the mobile client.
 
-## Current limitations to close before production
+## Current boundaries
 
-- The existing Zulip chat identity is not yet linked automatically to the Supabase identity; messaging remains the original Zulip account flow.
-- Alert rows are saved as in-app reminders, but background push delivery/scheduling and device-token registration are not yet implemented.
-- The files screen currently displays a short-lived signed URL for opening; richer in-app previews/download handling can be added next.
-- The screens in this phase are Arabic-first; full English localization and UI polish remain.
-- Android CI and analyzer results must pass before treating an APK as release-ready.
+- The app's chat UI and messaging data are Box-owned Flutter/Supabase components; no external branded chat client is embedded.
+- Push delivery depends on the separately configured Firebase Cloud Messaging worker and registered device tokens.
+- The files screen currently opens private files through short-lived signed URLs; richer previews can be added later.
+- The screens are Arabic-first; full English localization remains separate work.
+- A successful CI build and Shorebird preflight are required before production release.
 
 ## First administrator bootstrap
 
-After the first intended administrator signs up, run this once in the Supabase SQL editor, replacing the email with that account's exact email:
+After the intended first administrator signs up, run this once in the Supabase SQL editor, replacing the email with that account's exact email:
 
 ```sql
 insert into public.user_roles (user_id, role)

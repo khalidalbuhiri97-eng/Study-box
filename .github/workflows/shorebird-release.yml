@@ -1,17 +1,7 @@
-name: Shorebird Android Release
+name: Box Shorebird Android Release
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - 'pubspec.yaml'
-      - 'android/settings.gradle.kts'
-      - 'android/build.gradle.kts'
-      - 'android/app/build.gradle.kts'
-      - 'android/gradle/wrapper/gradle-wrapper.properties'
-
 
 permissions:
   contents: read
@@ -25,90 +15,64 @@ env:
 
 jobs:
   release:
-    name: Build and publish Shorebird APK
+    name: Build Shorebird release
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    defaults:
-      run:
-        shell: bash
     steps:
-      - name: Check out main
-        uses: actions/checkout@v6
-        with:
-          ref: main
-
-      - name: Set up Java
-        uses: actions/setup-java@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
           cache: gradle
-
-      - name: Set up Shorebird
-        uses: shorebirdtech/setup-shorebird@v1
+      - uses: shorebirdtech/setup-shorebird@v1
         with:
           cache: true
-
+      - name: Install Android NDK with retry
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Android SDK path is not set}}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+          for attempt in 1 2 3; do
+            if "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "ndk;28.2.13676358"; then
+              break
+            fi
+            rm -rf "$SDK_ROOT/ndk/28.2.13676358"
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 20)); fi
+          done
+          test -d "$SDK_ROOT/ndk/28.2.13676358"
       - name: Verify Shorebird configuration
         run: |
+          set -euo pipefail
           test -n "$SHOREBIRD_TOKEN"
           test -f shorebird.yaml
           grep -Eq '^app_id:[[:space:]]*[0-9a-fA-F-]+' shorebird.yaml
-
-      - name: Prepare the current Box launcher image
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Prepare exact Box launcher image
         run: |
-          IMAGE="$(find assets/images -maxdepth 1 -type f | while IFS= read -r file; do
-            case "$file" in
-              *.png|*.PNG|*.jpg|*.JPG|*.jpeg|*.JPEG|*.webp|*.WEBP) echo "$file" ;;
-            esac
-          done | sort | tail -n 1)"
-          if [ -z "$IMAGE" ]; then
-            echo "No supported image found in assets/images"
-            exit 1
-          fi
+          set -euo pipefail
+          IMAGE="assets/images/file_0000000082dc8211bb593306c1aecced.png"
+          test -s "$IMAGE"
           mkdir -p android/app/src/main/res/drawable-nodpi
-          rm -f android/app/src/main/res/drawable-nodpi/box_launcher_image.*
           cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_image.png
-          echo "Using launcher image: $IMAGE"
-
-      - name: Align SDK constraints with Shorebird stable Flutter
+      - name: Build Shorebird Android release
+        run: shorebird release android --artifact apk --flutter-version=3.50.1
+      - name: Verify release APK
         run: |
-          # Shorebird supports stable Flutter releases, not the upstream beta/main SDK pin.
-          sed -i "s/sdk: '>=3.15.0-71.0.dev <4.0.0'/sdk: '>=3.14.2 <4.0.0'/" pubspec.yaml
-          sed -i "s/flutter: '>=3.50.0-1.0.pre-219'/flutter: '>=3.50.2'/" pubspec.yaml
-          grep -A3 '^environment:' pubspec.yaml
-
-      - name: Build Shorebird release APK (retry transient Maven throttling)
-        run: |
-          for attempt in 1 2 3; do
-            echo "Shorebird release attempt $attempt of 3"
-            if shorebird release android --artifact apk --flutter-version=3.50.2; then
-              exit 0
-            else
-              status=$?
-            fi
-            if [ "$attempt" -eq 3 ]; then
-              exit "$status"
-            fi
-            echo "Build failed; waiting before retry in case Maven Central is throttling requests."
-            sleep $((attempt * 45))
-          done
-          exit 1
-
-      - name: Verify APK and Android package
-        run: |
+          set -euo pipefail
           APK=build/app/outputs/flutter-apk/app-release.apk
           test -s "$APK"
-          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME}}"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           AAPT="$(find "$SDK_ROOT/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
-          "$AAPT" dump badging "$APK" | grep -E "^package:|^application-label:"
-          ls -lh "$APK"
-
-      - name: Upload Shorebird-compatible APK
-        uses: actions/upload-artifact@v6
+          "$AAPT" dump badging "$APK" | grep -F "name='com.box.app'"
+      - uses: actions/upload-artifact@v6
         with:
-          name: box-shorebird-android-apk
+          name: box-shorebird-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14

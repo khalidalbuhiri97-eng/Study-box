@@ -104,7 +104,7 @@ class IosNativeHostApiSetup {
     /// See doc:
     ///   https://developer.apple.com/documentation/foundation/urlresourcevalues/isexcludedfrombackup
     ///   https://developer.apple.com/documentation/foundation/optimizing-your-app-s-data-for-icloud-backup
-    let setExcludedFromBackupChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zulip.IosNativeHostApi.setExcludedFromBackup\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    let setExcludedFromBackupChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.box.IosNativeHostApi.setExcludedFromBackup\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       setExcludedFromBackupChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]

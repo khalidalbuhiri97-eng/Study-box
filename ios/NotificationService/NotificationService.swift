@@ -83,13 +83,13 @@ enum DartNotificationService {
     //   https://api.flutter.dev/ios-embedder/interface_flutter_engine.html#a4f74d860f311cb1a6c30a6411ca8e8ff
     //   https://api.flutter.dev/ios-embedder/interface_flutter_engine.html#a2ae6940c35afbdc5e1088aa9c1b26bbd
     let headlessEngine = FlutterEngine(
-      name: "zulip_headless",
+      name: "box_headless",
       project: nil,
       allowHeadlessExecution: true
     )
     let started = headlessEngine.run(
       withEntrypoint: "iosNotificationServiceMain",
-      libraryURI: "package:zulip/notifications/ios_service.dart"
+      libraryURI: "package:box/notifications/ios_service.dart"
     )
     if !started {
       return nil  // TODO(log)
