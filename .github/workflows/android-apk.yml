@@ -39,10 +39,7 @@ jobs:
           cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_image.png
           echo "Launcher image: $IMAGE"
       - name: Build release APK
-        run: |
-          flutter build apk --release \
-            --dart-define=STUDY_BOX_SUPABASE_URL="${{ secrets.STUDY_BOX_SUPABASE_URL }}" \
-            --dart-define=STUDY_BOX_SUPABASE_PUBLISHABLE_KEY="${{ secrets.STUDY_BOX_SUPABASE_PUBLISHABLE_KEY }}"
+        run: flutter build apk --release
       - name: Verify APK package id
         run: |
           set -euo pipefail
