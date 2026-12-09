@@ -1,30 +1,14 @@
-# Box
+# Box — Expo Go rebuild
 
-**Box** is a Flutter workspace app with messaging and productivity features.
+The previous Flutter/Zulip application code and its native build pipelines have been removed from this branch to prepare for a clean Expo Go rebuild.
 
-## Project
+## Preserved
+- Supabase backend source: Edge Functions and SQL migrations under `supabase/`.
+- Approved Box app icon: `assets/app-icons/box-app-icon.jpg`.
+- Approved Box logo: `assets/images/box_logo.jpg`.
 
-- Flutter / Dart mobile application.
-- Supabase authentication and backend services.
-- The app entrypoint starts the Box/Supabase runtime only; legacy Zulip account and notification startup is not invoked.
-- Shorebird code-push configuration.
-- Android application label: Box.
+## Safety
+This repository cleanup does not connect to, delete, reset, or modify the live Supabase project or its data. The SQL migration files are preserved unchanged.
 
-## Development
-
-Use the Flutter SDK version compatible with the project's current dependencies. From the repository root:
-
-```bash
-flutter pub get
-flutter analyze
-flutter test
-flutter build apk --release
-```
-
-## Branding
-
-The application identity is **Box**. The approved Box app artwork is `assets/images/box_logo.jpg`; the Android launcher source is `assets/app-icons/box-app-icon.jpg`. Do not reintroduce legacy Zulip logos, login screens, or branded app assets.
-
-## Licensing
-
-This repository retains its existing open-source license and required third-party notices. Messaging protocol and transport components remain in place where required for application functionality.
+## Next
+Create the new Expo Go application from a clean React Native / Expo scaffold. Do not run database migrations as part of the client rebuild.
