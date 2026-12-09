@@ -1,0 +1,60 @@
+name: Supabase Production Migrations
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Inspect pending migrations or apply them to production"
+        required: true
+        type: choice
+        options:
+          - inspect
+          - apply
+
+permissions:
+  contents: read
+
+concurrency:
+  group: box-supabase-production-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrations:
+    name: Review and optionally apply Box database migrations
+    runs-on: ubuntu-24.04
+    environment: supabase-production
+    timeout-minutes: 30
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF || 'laeslalwipuoxftspcir' }}
+    steps:
+      - name: Check out reviewed main branch
+        uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Install Supabase CLI v3
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.4.0
+
+      - name: Verify deployment credentials and target
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::Set SUPABASE_ACCESS_TOKEN in the supabase-production environment."; exit 1; }
+          test -n "$SUPABASE_DB_PASSWORD" || { echo "::error::Set SUPABASE_DB_PASSWORD in the supabase-production environment."; exit 1; }
+          [[ "$SUPABASE_PROJECT_REF" =~ ^[a-z0-9]{20}$ ]] || { echo "::error::SUPABASE_PROJECT_REF is missing or invalid."; exit 1; }
+          test -f supabase/config.toml
+          compgen -G "supabase/migrations/*.sql" >/dev/null
+
+      - name: Show remote migration history
+        run: supabase migration list --remote="$SUPABASE_PROJECT_REF"
+
+      - name: Preview pending migrations (no database changes)
+        run: supabase db push --dry-run --remote="$SUPABASE_PROJECT_REF"
+
+      - name: Apply migrations only when explicitly requested
+        if: inputs.action == 'apply'
+        run: supabase db push --remote="$SUPABASE_PROJECT_REF" --yes
