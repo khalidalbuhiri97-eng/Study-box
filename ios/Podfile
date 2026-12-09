@@ -1,4 +1,4 @@
-# This should match IPHONEOS_DEPLOYMENT_TARGET in ios/Flutter/Zulip.xcconfig.
+# This should match IPHONEOS_DEPLOYMENT_TARGET in ios/Flutter/Box.xcconfig.
 platform :ios, '15.0'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
