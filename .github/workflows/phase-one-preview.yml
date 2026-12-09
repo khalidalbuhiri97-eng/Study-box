@@ -61,10 +61,17 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
           mkdir -p android/app/src/main/res/drawable-nodpi
-          magick assets/app-icons/box-app-icon.jpg \
-            -channel R -evaluate Multiply 0.35 +channel \
-            -resize 432x432^ -gravity center -extent 432x432 \
-            android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
+          if command -v magick >/dev/null 2>&1; then
+            magick assets/app-icons/box-app-icon.jpg \
+              -channel R -evaluate Multiply 0.35 +channel \
+              -resize 432x432^ -gravity center -extent 432x432 \
+              android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
+          else
+            convert assets/app-icons/box-app-icon.jpg \
+              -channel R -evaluate Multiply 0.35 +channel \
+              -resize 432x432^ -gravity center -extent 432x432 \
+              android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
+          fi
           test -s android/app/src/main/res/drawable-nodpi/box_launcher_image.webp
 
       - name: Align SDK constraints with Shorebird stable Flutter
