@@ -31,7 +31,7 @@ jobs:
       - name: Check out preview branch
         uses: actions/checkout@v6
         with:
-          ref: preview/phase-1-login-home
+          ref: ${{ github.sha }}
 
       - name: Set up Java 17
         uses: actions/setup-java@v5
