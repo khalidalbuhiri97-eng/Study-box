@@ -274,13 +274,21 @@ class _SignInPageState extends State<_SignInPage> {
           const Positioned(top: 120, right: -105, child: _BrandOrb(size: 230, color: Color(0xFF55CFFF))),
           const Positioned(bottom: -130, left: -70, child: _BrandOrb(size: 270, color: Color(0xFF762BFF))),
           SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 460),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
-            shrinkWrap: true,
-            children: [
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight > 56
+                        ? constraints.maxHeight - 56
+                        : 0,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 460),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
               const SizedBox(height: 12),
               Center(
                 child: Container(
@@ -442,10 +450,13 @@ class _SignInPageState extends State<_SignInPage> {
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13, color: Color(0xFF59658E)),
               ),
-            ],
-          ),
-        ),
-      ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ),
