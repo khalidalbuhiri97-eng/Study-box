@@ -36,7 +36,7 @@ jobs:
           IMAGE="assets/images/file_0000000082dc8211bb593306c1aecced.png"
           test -s "$IMAGE"
           mkdir -p android/app/src/main/res/drawable-nodpi
-          cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_foreground.png
+          cp "$IMAGE" android/app/src/main/res/drawable-nodpi/box_launcher_image.png
       - name: Build release APK with dependency retry
         run: |
           set -euo pipefail
