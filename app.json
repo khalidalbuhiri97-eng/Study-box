@@ -2,11 +2,18 @@
   "expo": {
     "name": "Box",
     "slug": "box-expo",
+    "owner": "khalidalbuhiri97",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "assetBundlePatterns": ["**/*"],
-    "android": { "package": "com.box.app" },
-    "ios": { "bundleIdentifier": "com.box.app" }
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "android": {
+      "package": "com.box.app"
+    },
+    "ios": {
+      "bundleIdentifier": "com.box.app"
+    }
   }
 }
