@@ -17,10 +17,33 @@ class BoxApp extends StatelessWidget {
         theme: ThemeData(
           useMaterial3: true,
           colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF075BFF),
+            seedColor: const Color(0xFF064BFF),
             brightness: Brightness.light,
-          ).copyWith(primary: const Color(0xFF075BFF), secondary: const Color(0xFF08BCEB)),
-          scaffoldBackgroundColor: const Color(0xFFF3F6FF),
+          ).copyWith(primary: const Color(0xFF064BFF), secondary: const Color(0xFF08C5F4), tertiary: const Color(0xFF713CFF)),
+          scaffoldBackgroundColor: const Color(0xFFF2F6FF),
+          textSelectionTheme: const TextSelectionThemeData(
+            cursorColor: Color(0xFF075BFF),
+            selectionColor: Color(0x33075BFF),
+            selectionHandleColor: Color(0xFF08BCEB),
+          ),
+          filledButtonTheme: FilledButtonThemeData(
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF075BFF),
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(52),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+              textStyle: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ),
+          navigationBarTheme: NavigationBarThemeData(
+            backgroundColor: Colors.white,
+            indicatorColor: const Color(0xFFDDEBFF),
+            labelTextStyle: WidgetStateProperty.resolveWith((states) =>
+              TextStyle(
+                fontWeight: states.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w500,
+                color: states.contains(WidgetState.selected) ? const Color(0xFF075BFF) : const Color(0xFF66718F),
+              )),
+          ),
           appBarTheme: const AppBarTheme(
             backgroundColor: Color(0xFFF8FAFF),
             foregroundColor: Color(0xFF102044),
