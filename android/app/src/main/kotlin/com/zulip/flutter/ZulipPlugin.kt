@@ -20,6 +20,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import androidx.core.net.toUri
+import com.box.app.MainActivity
 
 private const val TAG = "ZulipPlugin"
 
