@@ -358,6 +358,7 @@ class _SignInPageState extends State<_SignInPage> {
                           height: 56,
                           child: TextField(
                             controller: name,
+                            expands: false,
                             textDirection: TextDirection.rtl,
                             decoration: const InputDecoration(
                               isDense: true,
@@ -373,6 +374,7 @@ class _SignInPageState extends State<_SignInPage> {
                           height: 56,
                           child: TextField(
                             controller: username,
+                            expands: false,
                             autocorrect: false,
                             textDirection: TextDirection.ltr,
                             decoration: const InputDecoration(
@@ -400,6 +402,7 @@ class _SignInPageState extends State<_SignInPage> {
                         height: 56,
                         child: TextField(
                           controller: email,
+                            expands: false,
                           keyboardType: TextInputType.emailAddress,
                           autocorrect: false,
                           textDirection: TextDirection.ltr,
@@ -417,6 +420,7 @@ class _SignInPageState extends State<_SignInPage> {
                         height: 56,
                         child: TextField(
                           controller: password,
+                            expands: false,
                           obscureText: hidePassword,
                           textDirection: TextDirection.ltr,
                           decoration: InputDecoration(
